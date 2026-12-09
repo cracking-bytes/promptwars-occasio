@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env
+.env*.local
+.env.example
+docs/runs
+*.md
+!README.md
+.claude
+tests
+scripts

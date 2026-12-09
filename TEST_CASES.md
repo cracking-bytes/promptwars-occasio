@@ -1,0 +1,81 @@
+# TEST CASES — expected vs. actual
+
+Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
+
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **33 / 33 passing**
+
+| Area | Test | Expected | Actual |
+|---|---|---|---|
+| Validators | valid plan | no critical/major findings | ✅ |
+| | budget overflow | `BUDGET_OVER_LIMIT`, critical, attributed to the biggest-spending task, evidence says "over by" | ✅ |
+| | negative / NaN amounts | `BUDGET_INVALID_AMOUNT` × 2 | ✅ |
+| | duplicated line | `BUDGET_DUPLICATE_LINE` | ✅ |
+| | contingency 0 | `BUDGET_LOW_CONTINGENCY` | ✅ |
+| | ₹10/guest | `GUEST_BUDGET_EXTREMELY_LOW`, kind = heuristic | ✅ |
+| | end before start | `SCHEDULE_END_BEFORE_START` | ✅ |
+| | overlapping exclusive items | `SCHEDULE_CONFLICT` with minutes; parallel tracks ignored | ✅ |
+| | overlap on different days | no conflict | ✅ |
+| | activity on day 3 of a 1-day event | `SCHEDULE_OUTSIDE_EVENT_DAYS` | ✅ |
+| | past / post-event deadlines | `CHECKLIST_DUE_IN_PAST`, `CHECKLIST_DUE_AFTER_EVENT` | ✅ |
+| | post-event wrap-up task | minor, not major | ✅ |
+| | empty checklist | `MISSING_SECTION` | ✅ |
+| | task with no output | `TASK_NOT_COVERED` | ✅ |
+| | budget task covered by the budget section | not flagged | ✅ |
+| | task graph | unknown deps + cycles detected; valid DAG accepted | ✅ |
+| | dependent propagation | `affectedTasks(["T2"]) = [T2, T4]` | ✅ |
+| | invalid inputs | schema rejects bad type/date/budget/guests; past date + inverted hours rejected | ✅ |
+| Orchestrator | normal plan | Validated, 3 calls, no revision | ✅ |
+| | budget overflow | revise T2 + dependent T4 → overflow resolved in round 2 → Validated | ✅ |
+| | conflicting schedule | code catches it, T3 revised, Validated | ✅ |
+| | correction loop hits max | exactly 3 Workhorse calls (draft + 2), 7 total, status **Unresolved**, issue marked unresolved | ✅ |
+| | AI issue fixed | marked resolved; trade-off recorded → "Feasible with compromises" | ✅ |
+| | malformed output | one repair call containing `<validation_errors>` → success; warning event emitted | ✅ |
+| | malformed twice | rejects with a retryable error, **no plan produced** | ✅ |
+| | API failure | error propagates (UI shows retry) | ✅ |
+| | cyclic task graph | Mastermind re-plans | ✅ |
+| | prompt injection in preferences | stays inside `<user_data>` | ✅ |
+| | merge | untouched tasks kept, revised replaced, ids renumbered | ✅ |
+
+## 2. Real end-to-end runs (Gemini `gemini-3.5-flash-lite`, local server)
+
+### Prompts v1.0, birthday (30 guests, ₹20,000)
+`docs/runs/2026-12-09_birthday_v1.0-prompts.ndjson`. **Unresolved**, 7 calls, 23 s. The loop worked mechanically, but it exposed two prompt defects (₹0 placeholder line; critic invented a venue-access rule). Fixed in v1.1 (see BUILD_LOG).
+
+### Prompts v1.1, four scenarios in parallel (logs overwritten by the v1.2 run; results transcribed from the console)
+| Scenario | Status | Notes |
+|---|---|---|
+| Birthday | Feasible with compromises | 5 AI issues raised, all 5 resolved |
+| College fest (400, ₹1.5 L) | Unresolved | 4 resolved; 1 major AI issue (track overcrowding) still open after 2 rounds |
+| Tight budget (200 guests, ₹5,000) | Unresolved | ₹25/guest heuristic was blocking. Replanning can't fix that, so it was made non-blocking in v1.2 |
+| Workshop (60, ₹40,000) | Unresolved | A revision **duplicated** a speaker fee → ₹42,500 over budget. The code correctly reported the overflow instead of hiding it. Led to the `BUDGET_DUPLICATE_LINE` rule in v1.2 |
+
+### Prompts v1.2, four scenarios in parallel
+| Scenario | Input | Status | Calls | Time | Spend | Issues raised → resolved / still open |
+|---|---|---|---|---|---|---|
+| Birthday | 30 guests, ₹20,000, superhero theme | Feasible with compromises | 7 | 29.8 s | ₹20,000 | 3 → 3 / 0 |
+| College tech fest | 400 guests, ₹1,50,000, Pune | Feasible with compromises | 7 | 58.9 s | ₹1,50,000 | 6 → 5 / 1 minor |
+| Technical workshop | 60 guests, ₹40,000, Bengaluru | Feasible with compromises | 7 | 24.0 s | ₹40,000 | 1 → 1 / 0 |
+| Restrictive budget | 200 guests, ₹5,000 | Feasible with compromises | 7 | 26.6 s | ₹5,000 | 8 → 4 / 4 minor (incl. "₹25 per guest" heuristic) |
+
+Notable real corrections: a registration desk added for 400 attendees, a power-load plan for hackathon laptops, catering raised from ₹187 to ₹237 per person, a contingency regression (below 5%) *caught by code after a revision* and then fixed, and adult supervision added for a kids' party.
+
+## 3. API input validation (live server)
+| Request | Expected | Actual |
+|---|---|---|
+| past date `2025-01-01` | 400 "Event date is in the past." | ✅ 400 |
+| type "x", date "bad", budget −5, guests 2.5 | 400 with 4 field errors | ✅ 400 |
+| non-JSON body | 400 "Body must be JSON." | ✅ 400 |
+
+## 4. Browser tests (built-in browser, localhost)
+| Check | Result |
+|---|---|
+| Example button fills all fields → Plan my event → live feed streams Mastermind's tasks, Workhorse, code checks, critic, revisions | ✅ |
+| Results: verdict banner, overview metrics, Budget tab (bar, donut, itemised table, contingency, estimate disclaimer) | ✅ |
+| Horizontal overflow at ~1000 px width | ❌ found → fixed (`minmax(0,1fr)` grid tracks) → ✅ |
+| Unresolved issues listed by name in the verdict banner | added after review |
+
+## Known limitations
+- AI judgements vary from run to run. The same input can end in a different status. Code checks are deterministic.
+- Cost figures are model estimates, not vendor quotes.
+- The rate limiter is in-memory per instance (a cost guard, not a security boundary).
+- The per-guest food floor is a heuristic and can't prove adequacy.

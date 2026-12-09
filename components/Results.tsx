@@ -1,0 +1,504 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import type { Issue, PlanResult } from "@/lib/schemas";
+import { fmtMoney, VALIDATOR_CATALOG } from "@/lib/validators";
+import { toMarkdown } from "@/lib/exportMarkdown";
+import { AGENTS, SeverityTag, SourceTag } from "./AgentFeed";
+
+const PALETTE = ["#3d3bbf", "#d98e04", "#0b7a6f", "#b42335", "#6b4fa0", "#2f6fb0", "#8a6a2f", "#4a4e63", "#c25e8a", "#5a8f29"];
+
+const STATUS = {
+  validated: { label: "Validated", icon: "✓", cls: "border-validator text-validator", bg: "bg-validator-soft" },
+  compromises: { label: "Feasible with compromises", icon: "≈", cls: "border-workhorse-bright text-workhorse", bg: "bg-workhorse-soft" },
+  unresolved: { label: "Unresolved constraints", icon: "!", cls: "border-critic text-critic", bg: "bg-critic-soft" },
+} as const;
+
+const TABS = [
+  { key: "budget", label: "Budget", q: "Can I afford this?" },
+  { key: "schedule", label: "Schedule", q: "What happens when?" },
+  { key: "checklist", label: "Checklist", q: "What do I prepare?" },
+  { key: "risks", label: "Risks", q: "What could go wrong?" },
+  { key: "audit", label: "Audit", q: "What did the AI check?" },
+] as const;
+type TabKey = (typeof TABS)[number]["key"];
+
+export function Results({ result, onEdit }: { result: PlanResult; onEdit: () => void }) {
+  const [tab, setTab] = useState<TabKey>("budget");
+  const [copied, setCopied] = useState<"" | "ok" | "fail">("");
+  const st = STATUS[result.status];
+  const m = (n: number) => fmtMoney(n, result.input.currency);
+  const resolved = result.issues.filter((i) => i.status === "resolved").length;
+  const unresolved = result.issues.filter((i) => i.status === "unresolved").length;
+  const minorOpen = result.issues.filter((i) => i.status === "open").length;
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(toMarkdown(result));
+      setCopied("ok");
+    } catch {
+      setCopied("fail");
+    }
+    setTimeout(() => setCopied(""), 2500);
+  };
+  const download = () => {
+    const blob = new Blob([toMarkdown(result)], { type: "text/markdown" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${result.input.eventType.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-plan.md`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const onTabKey = (e: React.KeyboardEvent, i: number) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const n = (i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
+    setTab(TABS[n].key);
+    tabRefs.current[n]?.focus();
+  };
+
+  return (
+    <section aria-label="Your event plan" className="space-y-5">
+      {/* Verdict */}
+      <div className={`flex flex-col gap-4 rounded-2xl border ${st.bg} border-line p-5 sm:flex-row sm:items-center`}>
+        <div className={`stamp display inline-flex shrink-0 items-center gap-2 self-start rounded-lg border-[3px] ${st.cls} bg-white/70 px-3 py-1.5 text-lg font-extrabold`} role="status">
+          <span aria-hidden className="text-xl">{st.icon}</span>
+          {st.label}
+        </div>
+        <div className="text-[15px] text-ink">
+          <p>{result.statusReason}</p>
+          {unresolved > 0 && (
+            <ul className="mt-2 space-y-1">
+              {result.issues
+                .filter((i) => i.status === "unresolved")
+                .map((i) => (
+                  <li key={i.id} className="flex flex-wrap items-baseline gap-1.5">
+                    <SourceTag source={i.source} />
+                    <span className="font-bold">{i.description}</span>
+                  </li>
+                ))}
+            </ul>
+          )}
+          {unresolved > 0 && (
+            <button onClick={() => setTab("audit")} className="no-print mt-2 text-sm font-bold text-critic underline underline-offset-4">
+              See evidence and suggested fixes in the Audit tab
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Overview */}
+      <div>
+        <h2 className="display text-3xl font-bold text-ink">{result.input.eventType}</h2>
+        <p className="mt-1 text-ink-2">
+          {new Date(result.input.eventDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          {", "}
+          {result.input.guests} guests{result.input.location ? `, ${result.input.location}` : ""}
+        </p>
+        <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
+          <Metric label="Planned spend" value={m(result.totals.total)} sub={`of ${m(result.input.budget)}`} />
+          <Metric label="Unallocated" value={m(result.totals.remaining)} sub={result.totals.remaining < 0 ? "over budget" : `+ ${m(result.totals.contingency)} reserve`} warn={result.totals.remaining < 0} />
+          <Metric label="Per guest" value={m(result.totals.total / result.input.guests)} sub="estimated" />
+          <Metric label="Issues fixed" value={String(resolved)} sub={unresolved ? `${unresolved} unresolved` : minorOpen ? `${minorOpen} minor notes` : "none left open"} warn={unresolved > 0} />
+        </dl>
+      </div>
+
+      <div className="no-print flex flex-wrap gap-2">
+        <button onClick={copy} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
+          {copied === "ok" ? "Copied as Markdown" : copied === "fail" ? "Copy blocked — use Download" : "Copy plan"}
+        </button>
+        <button onClick={download} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
+          Download .md
+        </button>
+        <button onClick={() => window.print()} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
+          Print
+        </button>
+        <button onClick={onEdit} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
+          Edit inputs and re-plan
+        </button>
+      </div>
+
+      {/* Tabs */}
+      <div>
+        <div role="tablist" aria-label="Plan sections" className="no-print flex gap-1 overflow-x-auto border-b border-line">
+          {TABS.map((t, i) => (
+            <button
+              key={t.key}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              role="tab"
+              id={`tab-${t.key}`}
+              aria-selected={tab === t.key}
+              aria-controls={`panel-${t.key}`}
+              tabIndex={tab === t.key ? 0 : -1}
+              onClick={() => setTab(t.key)}
+              onKeyDown={(e) => onTabKey(e, i)}
+              className={`-mb-px shrink-0 border-b-[3px] px-3 py-2 text-left ${tab === t.key ? "border-ink text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}
+            >
+              <span className="block font-bold">
+                {t.label}
+                {t.key === "audit" && result.issues.length > 0 && <span className="ml-1 font-normal">({result.issues.length})</span>}
+              </span>
+              <span className="block text-xs">{t.q}</span>
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="pt-5" tabIndex={0}>
+          {tab === "budget" && <BudgetPanel r={result} />}
+          {tab === "schedule" && <SchedulePanel r={result} />}
+          {tab === "checklist" && <ChecklistPanel r={result} />}
+          {tab === "risks" && <RisksPanel r={result} />}
+          {tab === "audit" && <AuditPanel r={result} />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Metric({ label, value, sub, warn }: { label: string; value: string; sub: string; warn?: boolean }) {
+  return (
+    <div className="bg-white px-4 py-3">
+      <dt className="text-sm text-ink-2">{label}</dt>
+      <dd className={`display text-2xl font-bold tabular-nums ${warn ? "text-critic" : "text-ink"}`}>{value}</dd>
+      <dd className={`text-xs ${warn ? "font-bold text-critic" : "text-ink-3"}`}>{sub}</dd>
+    </div>
+  );
+}
+
+function taskTitle(r: PlanResult, id: string) {
+  return r.taskPlan.tasks.find((t) => t.id === id)?.title ?? id;
+}
+
+function BudgetPanel({ r }: { r: PlanResult }) {
+  const m = (n: number) => fmtMoney(n, r.input.currency);
+  const byCat = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const l of r.plan.budget.lines) map.set(l.category, (map.get(l.category) ?? 0) + l.amount);
+    const rows = [...map.entries()].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+    if (r.totals.contingency > 0) rows.push({ name: "Contingency reserve", value: r.totals.contingency });
+    return rows;
+  }, [r]);
+  const colorFor = (i: number, name: string) => (name === "Contingency reserve" ? "#9aa0b4" : PALETTE[i % PALETTE.length]);
+  const pct = Math.min(100, (r.totals.total / r.input.budget) * 100);
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <div className="mb-1 flex justify-between text-sm">
+          <span className="font-bold">
+            {m(r.totals.total)} planned of {m(r.input.budget)}
+          </span>
+          <span className={r.totals.remaining < 0 ? "font-bold text-critic" : "text-ink-2"}>
+            {r.totals.remaining < 0 ? `${m(-r.totals.remaining)} over budget` : `${m(r.totals.remaining)} unallocated`}
+          </span>
+        </div>
+        <div className="h-3 overflow-hidden rounded-full bg-line" role="img" aria-label={`${pct.toFixed(0)} percent of budget planned`}>
+          <div className={`h-full ${r.totals.remaining < 0 ? "bg-critic" : "bg-ink"}`} style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
+        <div className="h-56" role="img" aria-label={`Budget split: ${byCat.map((c) => `${c.name} ${m(c.value)}`).join(", ")}`}>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={byCat} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="95%" paddingAngle={1.5} stroke="#fff" strokeWidth={2} isAnimationActive={false}>
+                {byCat.map((c, i) => (
+                  <Cell key={c.name} fill={colorFor(i, c.name)} />
+                ))}
+              </Pie>
+              <Tooltip formatter={(v) => m(Number(v))} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <ul className="grid min-w-0 content-start gap-1.5 text-sm xl:grid-cols-2">
+          {byCat.map((c, i) => (
+            <li key={c.name} className="flex items-center gap-2">
+              <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: colorFor(i, c.name) }} />
+              <span className="min-w-0 flex-1">{c.name}</span>
+              <span className="tabular-nums font-bold">{m(c.value)}</span>
+              <span className="w-10 text-right tabular-nums text-ink-3">{((c.value / r.input.budget) * 100).toFixed(0)}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-line bg-white">
+        <table className="w-full text-sm">
+          <caption className="sr-only">Itemised budget</caption>
+          <thead className="bg-paper text-left text-ink-2">
+            <tr>
+              <th className="px-3 py-2">Item</th>
+              <th className="px-3 py-2">How it was estimated</th>
+              <th className="px-3 py-2 text-right">Estimate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.plan.budget.lines.map((l) => (
+              <tr key={l.id} className="border-t border-line align-top">
+                <td className="px-3 py-2">
+                  <span className="font-bold">{l.item}</span>
+                  <span className="block text-xs text-ink-3">{l.category}</span>
+                </td>
+                <td className="px-3 py-2 text-ink-2">{l.basis}</td>
+                <td className="px-3 py-2 text-right tabular-nums font-bold">{m(l.amount)}</td>
+              </tr>
+            ))}
+            <tr className="border-t border-line">
+              <td className="px-3 py-2 font-bold">Contingency reserve</td>
+              <td className="px-3 py-2 text-ink-2">{((r.totals.contingency / r.input.budget) * 100).toFixed(1)}% of budget, held for surprises</td>
+              <td className="px-3 py-2 text-right tabular-nums font-bold">{m(r.totals.contingency)}</td>
+            </tr>
+            <tr className="border-t-2 border-ink">
+              <td className="px-3 py-2 font-bold" colSpan={2}>
+                Total
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums font-bold">{m(r.totals.total)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="text-sm text-ink-3">These figures are AI estimates for planning, not vendor quotations. Get quotes before you commit. The totals above are recalculated by code, not by the model.</p>
+    </div>
+  );
+}
+
+function SchedulePanel({ r }: { r: PlanResult }) {
+  const days = [...new Set(r.plan.schedule.map((s) => s.day))].sort();
+  return (
+    <div className="space-y-6">
+      {days.map((d) => (
+        <div key={d}>
+          {days.length > 1 && <h3 className="display mb-2 text-xl font-bold">Day {d}</h3>}
+          <ol className="relative border-l-2 border-line pl-5">
+            {r.plan.schedule
+              .filter((s) => s.day === d)
+              .map((s) => (
+                <li key={s.id} className="relative pb-4 last:pb-0">
+                  <span aria-hidden className={`absolute -left-[27px] top-1.5 size-3 rounded-full border-2 border-white ${s.exclusive ? "bg-ink" : "bg-ink-3"}`} />
+                  <div className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="w-28 shrink-0 tabular-nums font-bold text-ink">
+                      {s.start}–{s.end}
+                    </span>
+                    <span className="font-bold">{s.title}</span>
+                    {s.exclusive ? <span className="text-xs text-ink-2">whole audience</span> : <span className="text-xs text-ink-3">parallel track</span>}
+                  </div>
+                  <p className="pl-0 text-sm text-ink-2 sm:pl-31">
+                    {s.location && <span>{s.location}. </span>}
+                    {s.details}
+                  </p>
+                </li>
+              ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ChecklistPanel({ r }: { r: PlanResult }) {
+  const storageKey = `trio-check-${r.input.eventType}-${r.input.eventDate}-${r.plan.checklist.length}`;
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      setDone(JSON.parse(localStorage.getItem(storageKey) ?? "{}"));
+    } catch {
+      /* ignore */
+    }
+  }, [storageKey]);
+  const toggle = (id: string) => {
+    const next = { ...done, [id]: !done[id] };
+    setDone(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+  const count = r.plan.checklist.filter((c) => done[c.id]).length;
+  const prio = { high: "High", medium: "Medium", low: "Low" } as const;
+  return (
+    <div>
+      <p className="mb-3 text-sm text-ink-2" aria-live="polite">
+        {count} of {r.plan.checklist.length} done. Sorted by due date. Ticks are saved in this browser.
+      </p>
+      <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+        {r.plan.checklist.map((c) => (
+          <li key={c.id}>
+            <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5">
+              <input type="checkbox" className="mt-1 size-4 accent-[#0b7a6f]" checked={!!done[c.id]} onChange={() => toggle(c.id)} />
+              <span className="flex-1">
+                <span className={`font-bold ${done[c.id] ? "text-ink-3 line-through" : ""}`}>{c.item}</span>
+                <span className="block text-sm text-ink-2">
+                  {c.owner} · due {c.dueDate}
+                </span>
+              </span>
+              <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-bold ${c.priority === "high" ? "bg-critic-soft text-critic" : c.priority === "medium" ? "bg-workhorse-soft text-workhorse" : "bg-paper text-ink-2"}`}>
+                {prio[c.priority]}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function RisksPanel({ r }: { r: PlanResult }) {
+  const lvl = (s: string) => (s === "high" ? "text-critic font-bold" : s === "medium" ? "text-workhorse font-bold" : "text-ink-2");
+  return (
+    <div className="space-y-6">
+      <ul className="grid gap-3 md:grid-cols-2">
+        {r.plan.risks.map((k) => (
+          <li key={k.id} className="rounded-xl border border-line bg-white p-3">
+            <p className="font-bold">{k.risk}</p>
+            <p className="mt-0.5 text-sm">
+              Likelihood <span className={lvl(k.likelihood)}>{k.likelihood}</span>, impact <span className={lvl(k.impact)}>{k.impact}</span>
+            </p>
+            <p className="mt-1.5 text-sm text-ink-2">
+              <span className="font-bold text-ink">Plan B: </span>
+              {k.mitigation}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <h3 className="display mb-2 text-xl font-bold">Assumptions the agents made</h3>
+        <ul className="list-disc space-y-1 pl-5 text-[15px]">
+          {r.plan.assumptions.map((a, i) => (
+            <li key={i}>{a}</li>
+          ))}
+        </ul>
+      </div>
+      {r.compromises.length > 0 && (
+        <div>
+          <h3 className="display mb-2 text-xl font-bold">Trade-offs accepted to fit the budget</h3>
+          <ul className="list-disc space-y-1 pl-5 text-[15px]">
+            {r.compromises.map((a, i) => (
+              <li key={i}>{a}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function IssueRow({ i, r }: { i: Issue; r: PlanResult }) {
+  const status =
+    i.status === "resolved"
+      ? { t: `Fixed in round ${i.resolvedInRound}`, c: "text-validator" }
+      : i.status === "unresolved"
+        ? { t: "Unresolved", c: "text-critic" }
+        : { t: "Open note", c: "text-ink-2" };
+  return (
+    <li className="rounded-xl border border-line bg-white p-3">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <span className="font-bold text-ink-3">{i.id}</span>
+        <SourceTag source={i.source} />
+        <SeverityTag s={i.severity} />
+        <span className="text-ink-2">
+          {i.taskId} {taskTitle(r, i.taskId)}
+        </span>
+        <span className={`ml-auto font-bold ${status.c}`}>
+          {i.status === "resolved" ? "✓ " : i.status === "unresolved" ? "! " : ""}
+          {status.t}
+        </span>
+      </div>
+      <p className="mt-1 font-bold">{i.description}</p>
+      {i.evidence && <p className="text-sm text-ink-2">Evidence: {i.evidence}</p>}
+      {i.suggestedFix && <p className="text-sm text-ink-2">Requested fix: {i.suggestedFix}</p>}
+    </li>
+  );
+}
+
+function AuditPanel({ r }: { r: PlanResult }) {
+  const order = { unresolved: 0, open: 1, resolved: 2 } as const;
+  const sorted = [...r.issues].sort((a, b) => order[a.status] - order[b.status]);
+  return (
+    <div className="space-y-6">
+      <p className="text-[15px] text-ink-2">
+        Two kinds of checks ran on this plan. <strong className="text-validator">Code-verified</strong> checks are deterministic rules that give the same answer every time.{" "}
+        <strong className="text-critic">AI judgements</strong> come from the Devil&apos;s Advocate agent and cover practicality and completeness, which code can&apos;t prove.
+      </p>
+
+      <div>
+        <h3 className="display mb-2 text-xl font-bold">Issues raised ({r.issues.length})</h3>
+        {sorted.length ? (
+          <ul className="space-y-2">
+            {sorted.map((i) => (
+              <IssueRow key={i.id} i={i} r={r} />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-ink-2">Neither the code checks nor Devil&apos;s Advocate raised any issue.</p>
+        )}
+      </div>
+
+      <div>
+        <h3 className="display mb-2 text-xl font-bold">Revision history</h3>
+        <ol className="space-y-3">
+          {r.rounds.map((rd) => (
+            <li key={rd.round} className="rounded-xl border border-line bg-white p-3 text-[15px]">
+              <p className="font-bold">
+                Round {rd.round}: {rd.codeFindings.filter((f) => f.severity !== "minor").length} blocking code finding(s), {rd.aiIssues.length} AI issue(s)
+              </p>
+              <p className="mt-1 text-ink-2">
+                <span className={`font-bold ${AGENTS.critic.text}`}>Devil&apos;s Advocate: </span>
+                {rd.criticSummary}
+              </p>
+              {rd.revisedTasks.length > 0 && (
+                <div className="mt-2">
+                  <p>
+                    <span className={`font-bold ${AGENTS.workhorse.text}`}>Workhorse revised </span>
+                    {rd.revisedTasks.map((t) => `${t} ${taskTitle(r, t)}`).join(", ")}
+                  </p>
+                  <ul className="mt-1 list-disc pl-5 text-ink-2">
+                    {rd.changeSummary.map((c, k) => (
+                      <li key={k}>{c}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div>
+        <h3 className="display mb-2 text-xl font-bold">Rules the code checks</h3>
+        <ul className="grid gap-1 text-sm sm:grid-cols-2">
+          {VALIDATOR_CATALOG.map((v) => (
+            <li key={v.code} className="flex gap-2">
+              <span aria-hidden className="text-validator">
+                ✓
+              </span>
+              <span>
+                {v.what}
+                {v.kind === "heuristic" && <span className="text-ink-3"> (heuristic warning)</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 className="display mb-2 text-xl font-bold">Mastermind&apos;s task plan</h3>
+        <ul className="space-y-1.5 text-[15px]">
+          {r.taskPlan.tasks.map((t) => (
+            <li key={t.id}>
+              <span className="font-bold text-mastermind">{t.id}</span> <span className="font-bold">{t.title}</span>
+              {t.dependsOn.length > 0 && <span className="text-ink-3"> (after {t.dependsOn.join(", ")})</span>}
+              <span className="block text-sm text-ink-2">{t.description}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="text-xs text-ink-3">
+        {r.model} · {r.llmCalls} model calls · {(r.durationMs / 1000).toFixed(0)}s
+      </p>
+    </div>
+  );
+}
