@@ -44,7 +44,7 @@ export default function Home() {
       {/* HERO */}
       <section className="relative isolate overflow-hidden">
         <div aria-hidden className="night-grid absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute left-1/2 top-[-20%] -z-10 h-[38rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(157,155,255,.28),transparent)]" />
+        <div aria-hidden className="absolute left-1/2 top-[-20%] -z-10 h-[38rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(91,157,255,.3),transparent)]" />
         <Fireworks className="absolute inset-0 -z-10 h-full w-full opacity-90" />
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-24">
           <div>
@@ -68,7 +68,7 @@ export default function Home() {
             </Reveal>
             <Reveal delay={0.65}>
               <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Link href="/plan" className="group relative rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-paper shadow-[0_0_0_1px_rgba(255,255,255,.1),0_18px_40px_-12px_rgba(157,155,255,.65)] transition-transform hover:-translate-y-0.5">
+                <Link href="/plan" className="group relative rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-paper shadow-[0_0_0_1px_rgba(255,255,255,.1),0_18px_40px_-12px_rgba(91,157,255,.65)] transition-transform hover:-translate-y-0.5">
                   Start planning, free
                   <span aria-hidden className="ml-2 inline-block transition-transform group-hover:translate-x-1">
                     ›
@@ -346,7 +346,7 @@ export default function Home() {
 function PlanPreview() {
   return (
     <div className="relative mb-10 sm:mb-20" aria-label="Example of an Occasio plan">
-      <div className="rounded-3xl border border-line bg-white p-5 shadow-[0_0_0_1px_rgba(255,255,255,.04),0_40px_100px_-30px_rgba(157,155,255,.45)]">
+      <div className="rounded-3xl border border-line bg-white p-5 shadow-[0_0_0_1px_rgba(255,255,255,.04),0_40px_100px_-30px_rgba(91,157,255,.45)]">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm text-ink-3">Example plan</span>
           <span className="stamp display rounded-lg border-[3px] border-workhorse-bright px-2.5 py-0.5 text-sm font-extrabold text-workhorse">≈ Feasible with compromises</span>

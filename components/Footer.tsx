@@ -24,133 +24,146 @@ function ridge(base: number, amp: number, f: [number, number, number], phase: nu
   return `M0,${bottom} L${pts.join(" L")} L1440,${bottom} Z`;
 }
 
-/** Pine silhouettes along a line. */
-function trees(y0: number, count: number, seed: number, minH: number, maxH: number) {
-  const out: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const rnd = Math.abs((Math.sin(i * 12.9898 + seed) * 43758.5453) % 1);
-    const x = r1((i / count) * 1440 + rnd * 40);
-    const h = r1(minH + rnd * (maxH - minH));
-    const w = r1(h * 0.28);
-    const y = r1(y0 + Math.sin(i * 0.9 + seed) * 10);
-    out.push(`M${x},${y} L${r1(x + w / 2)},${r1(y - h)} L${r1(x + w)},${y} Z`);
-  }
-  return out.join(" ");
-}
-
-const STARS = Array.from({ length: 22 }, (_, i) => ({
+const STARS = Array.from({ length: 26 }, (_, i) => ({
   x: r1(((Math.sin(i * 7.1) + 1) / 2) * 1440),
-  y: r1(((Math.sin(i * 3.7 + 1) + 1) / 2) * 150 + 10),
-  r: i % 5 === 0 ? 1.6 : 1,
-  d: r1((i % 7) * 0.4),
+  y: r1(((Math.sin(i * 3.7 + 1) + 1) / 2) * 110 + 14),
+  r: i % 6 === 0 ? 1.4 : 0.9,
+  d: r1((i % 7) * 0.45),
 }));
 
-const LIGHTS = Array.from({ length: 9 }, (_, i) => {
-  const t = (i + 1) / 10;
+/** Soft bokeh lights for the festival valley (deterministic). */
+const BOKEH = Array.from({ length: 34 }, (_, i) => {
+  const rnd = (k: number) => Math.abs((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1);
   return {
-    x: r1((1 - t) * (1 - t) * 290 + 2 * (1 - t) * t * 420 + t * t * 560),
-    y: r1((1 - t) * (1 - t) * 330 + 2 * (1 - t) * t * 370 + t * t * 326 + 5),
-    c: ["#f5bd4a", "#ff7a8a", "#9d9bff", "#4fd6c6"][i % 4],
+    x: r1(380 + rnd(1) * 760),
+    y: r1(352 + rnd(2) * 46),
+    r: r1(3 + rnd(3) * 9),
+    c: ["#ffb400", "#ffd27a", "#ff9a7a", "#7fb1ff"][i % 4],
+    o: r1(0.35 + rnd(4) * 0.5),
   };
 });
 
-function Scene() {
+/** Static painted landscape. No animation inside: filters render once. */
+function Painting() {
   return (
     <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 top-0 h-[520px] w-full" aria-hidden>
       <defs>
-        <linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="psky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0f0d24" stopOpacity="0" />
-          <stop offset="0.55" stopColor="#1b1745" />
-          <stop offset="1" stopColor={BASE} />
+          <stop offset="0.28" stopColor="#151240" />
+          <stop offset="0.5" stopColor="#1b2a6b" />
+          <stop offset="0.62" stopColor="#5a3a7a" />
+          <stop offset="0.7" stopColor="#c9785e" />
+          <stop offset="0.76" stopColor="#ffb85c" />
         </linearGradient>
-        <radialGradient id="fmoon">
-          <stop offset="0" stopColor="#ffe8c2" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#ffe8c2" stopOpacity="0" />
+        <radialGradient id="pglow" cx="0.55" cy="0.72" r="0.5">
+          <stop offset="0" stopColor="#ffcf7a" stopOpacity="0.55" />
+          <stop offset="0.5" stopColor="#ff8a6a" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#ff8a6a" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="fglow">
-          <stop offset="0" stopColor="#f5bd4a" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#f5bd4a" stopOpacity="0" />
+        <radialGradient id="pmoon">
+          <stop offset="0" stopColor="#fff3dc" stopOpacity="0.7" />
+          <stop offset="0.35" stopColor="#ffe2b0" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#ffe2b0" stopOpacity="0" />
         </radialGradient>
+        {[
+          ["p1", "#6d6fb8", "#3b3f86"],
+          ["p2", "#47478f", "#272a63"],
+          ["p3", "#2c2a66", "#1a1846"],
+          ["p4", "#1c1a4a", "#110f30"],
+          ["p5", "#120f30", "#0c0a1f"],
+        ].map(([id, top, bot]) => (
+          <linearGradient key={id} id={id} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={top} />
+            <stop offset="1" stopColor={bot} />
+          </linearGradient>
+        ))}
+        {/* brushed edges: turbulence-driven displacement */}
+        <filter id="brush" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="3" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="brushHaze" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.01 0.025" numOctaves="3" seed="3" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feGaussianBlur in="d" stdDeviation="2.2" />
+        </filter>
+        <filter id="mist" x="-20%" y="-200%" width="140%" height="500%">
+          <feGaussianBlur stdDeviation="14" />
+        </filter>
+        <filter id="bokeh" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.5" />
+        </filter>
       </defs>
 
-      <rect width="1440" height="520" fill="url(#fsky)" />
+      {/* sky + afterglow + moon */}
+      <rect width="1440" height="520" fill="url(#psky)" />
+      <rect width="1440" height="520" fill="url(#pglow)" />
+      <circle cx="1130" cy="150" r="120" fill="url(#pmoon)" />
+      <circle cx="1130" cy="150" r="20" fill="#fff4e2" opacity="0.95" />
 
-      {/* stars + moon */}
-      {STARS.map((s, i) => (
-        <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff" className="twinkle" style={{ animationDelay: `${s.d}s` }} />
-      ))}
-      <circle cx="1180" cy="92" r="70" fill="url(#fmoon)" />
-      <circle cx="1180" cy="92" r="22" fill="#ffeccd" />
+      {/* painted ridges, far → near */}
+      <path d={ridge(300, 58, [0.0035, 0.009, 0.021], 0.6)} fill="url(#p1)" filter="url(#brushHaze)" opacity="0.9" />
+      <ellipse cx="560" cy="318" rx="520" ry="16" fill="#e8d6ff" opacity="0.18" filter="url(#mist)" />
+      <path d={ridge(335, 46, [0.0045, 0.012, 0.027], 2.2)} fill="url(#p2)" filter="url(#brushHaze)" />
+      <ellipse cx="980" cy="350" rx="560" ry="14" fill="#ffd8b0" opacity="0.16" filter="url(#mist)" />
 
-      {/* far ridges: hazy, lighter (atmospheric depth) */}
-      <path d={ridge(240, 52, [0.004, 0.011, 0.023], 0.6)} fill="#3b3585" />
-      <path d={ridge(285, 40, [0.005, 0.013, 0.029], 2.2)} fill="#2d2870" />
-
-      {/* hilltop haveli palace with lit windows: the venue */}
-      <g transform="translate(730 300) scale(1.45) translate(-730 -300)">
-      <g fill="#231e5c">
-        <path d="M600,300 L600,232 L620,232 L620,214 Q640,186 660,214 L660,232 L700,232 L700,206 Q730,166 760,206 L760,232 L800,232 L800,214 Q820,186 840,214 L840,232 L860,232 L860,300 Z" />
-        <rect x="606" y="198" width="8" height="16" />
-        <path d="M600,198 Q610,186 620,198 Z" />
-        <rect x="846" y="198" width="8" height="16" />
-        <path d="M840,198 Q850,186 860,198 Z" />
-        <rect x="727" y="150" width="6" height="18" />
-        <circle cx="730" cy="148" r="4" />
-      </g>
-      <g fill="#f5bd4a">
-        {[618, 640, 662, 684, 776, 798, 820, 842].map((x, i) => (
-          <rect key={x} x={x} y="252" width="6" height="10" rx="3" opacity="0.85" className="twinkle" style={{ animationDelay: `${(i % 4) * 0.5}s` }} />
+      {/* festival valley: soft bokeh lights */}
+      <g filter="url(#bokeh)">
+        {BOKEH.map((b, i) => (
+          <circle key={i} cx={b.x} cy={b.y} r={b.r} fill={b.c} opacity={b.o} />
         ))}
-        <path d="M716,262 v-14 a14,14 0 0 1 28,0 v14 z" opacity="0.7" />
-      </g>
       </g>
 
-      {/* mid hills + tree line */}
-      <path d={ridge(330, 30, [0.006, 0.017, 0.031], 4.1)} fill="#1c1849" />
-      <path d={trees(338, 46, 3, 26, 52)} fill="#1c1849" />
-
-      {/* rising lanterns */}
-      {[
-        { x: 300, y: 210, d: "0s" },
-        { x: 1020, y: 170, d: "2s" },
-        { x: 470, y: 150, d: "4s" },
-      ].map((l, i) => (
-        <g key={i} className="lantern" style={{ animationDelay: l.d }}>
-          <circle cx={l.x} cy={l.y + 8} r="22" fill="url(#fglow)" />
-          <path d={`M${l.x - 6},${l.y} h12 l2,14 h-16 z`} fill="#ff7a8a" />
-          <rect x={l.x - 3} y={l.y + 14} width="6" height="3" fill="#f5bd4a" />
-        </g>
-      ))}
-
-      {/* near hills */}
-      <path d={ridge(380, 22, [0.007, 0.019, 0.037], 1.3)} fill="#120f2e" />
-
-      {/* mandap with marigold garland + string lights */}
-      <g fill="#120f2e">
-        <rect x="150" y="300" width="6" height="70" />
-        <rect x="264" y="300" width="6" height="70" />
-        <path d="M140,304 Q210,248 280,304 Z" />
-        <rect x="207" y="250" width="6" height="12" />
-      </g>
-      <path d="M154,312 q28,16 56,0 q28,16 56,0" stroke="#f5bd4a" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M290,330 Q420,370 560,326" stroke="#120f2e" strokeWidth="2" fill="none" />
-      {LIGHTS.map((l, i) => (
-        <circle key={i} cx={l.x} cy={l.y} r="3" fill={l.c} className="twinkle" style={{ animationDelay: `${r1(i * 0.3)}s` }} />
-      ))}
-      <path d={trees(400, 30, 9, 40, 78)} fill="#100d29" />
-
-      {/* foreground: darkest, becomes the footer base */}
-      <path d={ridge(430, 16, [0.008, 0.021, 0.041], 5.7)} fill={BASE} />
+      <path d={ridge(372, 36, [0.0055, 0.015, 0.033], 4.1)} fill="url(#p3)" filter="url(#brush)" />
+      <ellipse cx="420" cy="392" rx="480" ry="12" fill="#c9b8ff" opacity="0.12" filter="url(#mist)" />
+      <path d={ridge(405, 26, [0.0065, 0.018, 0.039], 1.3)} fill="url(#p4)" filter="url(#brush)" />
+      <path d={ridge(440, 18, [0.0075, 0.021, 0.043], 5.7)} fill="url(#p5)" filter="url(#brush)" />
+      <rect y="455" width="1440" height="65" fill={BASE} />
     </svg>
   );
 }
+
+/** Animated layer kept separate from the filtered painting (cheap: transform/opacity on small divs). */
+function Lights() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden">
+      {[
+        { l: "22%", t: "150px", s: 34, d: "0s" },
+        { l: "68%", t: "110px", s: 26, d: "2s" },
+        { l: "40%", t: "80px", s: 20, d: "4s" },
+        { l: "84%", t: "200px", s: 22, d: "1s" },
+      ].map((p, i) => (
+        <span
+          key={i}
+          className="lantern absolute rounded-full"
+          style={{
+            left: p.l,
+            top: p.t,
+            width: p.s,
+            height: p.s,
+            animationDelay: p.d,
+            background: "radial-gradient(circle, rgba(255,214,140,.95) 0 18%, rgba(255,160,90,.45) 35%, rgba(255,140,90,0) 70%)",
+          }}
+        />
+      ))}
+      {STARS.map((s, i) => (
+        <span key={i} className="twinkle absolute rounded-full bg-white" style={{ left: `${(s.x / 1440) * 100}%`, top: s.y, width: s.r * 2, height: s.r * 2, animationDelay: `${s.d}s` }} />
+      ))}
+    </div>
+  );
+}
+
+const GRAIN = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.5'/></svg>\")";
 
 export function Footer() {
   const head = "display mb-4 text-[15px] font-bold text-white";
   const link = "text-[15px] text-white/60 transition-colors hover:text-white";
   return (
     <footer className="no-print relative mt-10 overflow-hidden text-white/80" style={{ background: `linear-gradient(to bottom, transparent 0, transparent 420px, ${BASE} 420px)` }}>
-      <Scene />
+      <Painting />
+      <Lights />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-[0.08] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
       <div className="relative mx-auto max-w-7xl px-6 pt-[340px] sm:pt-[380px]">
         <div className="flex flex-col items-start justify-between gap-5 pb-10 sm:flex-row sm:items-end">
           <div>
@@ -176,6 +189,7 @@ export function Footer() {
                 ["Start planning", "/plan"],
                 ["Occasions", "/occasions"],
                 ["How it works", "/how-it-works"],
+                ["Built by", "/team"],
                 ["Judge view", "/plan?view=judge"],
               ].map(([t, h]) => (
                 <li key={t}>

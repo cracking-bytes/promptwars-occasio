@@ -49,7 +49,7 @@ export function IntroSplash() {
       onClick={leave}
       className={`fixed inset-0 z-[60] grid cursor-pointer place-items-center bg-[#0f0d24] transition-opacity duration-500 ${state === "leaving" ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
-      <div aria-hidden className="absolute left-1/2 top-1/2 h-[30rem] w-[50rem] max-w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(238,114,118,.22),transparent)]" />
+      <div aria-hidden className="absolute left-1/2 top-1/2 h-[30rem] w-[50rem] max-w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(91,157,255,.25),transparent)]" />
       <video
         className="relative w-[min(1100px,140vw)] max-w-none"
         src="/brand/occasio-logo-anim.webm"

@@ -7,10 +7,10 @@
   --color-ink-2: #4a4e63;
   --color-ink-3: #6b7088;
   --color-line: #dfe2ec;
-  --color-mastermind: #3d3bbf;
-  --color-mastermind-soft: #ecebfb;
+  --color-mastermind: #1d4ed8;
+  --color-mastermind-soft: #e8efff;
   --color-workhorse: #a86c00;
-  --color-workhorse-bright: #d98e04;
+  --color-workhorse-bright: #ffb400;
   --color-workhorse-soft: #fdf3dc;
   --color-critic: #b42335;
   --color-critic-soft: #fbe9eb;
@@ -76,10 +76,10 @@ input, select, textarea { font: inherit; }
   --color-ink-2: #c3c0e0;
   --color-ink-3: #8e8ab3;
   --color-line: rgba(255, 255, 255, 0.1);
-  --color-mastermind: #9d9bff;
-  --color-mastermind-soft: rgba(157, 155, 255, 0.14);
-  --color-workhorse: #f5bd4a;
-  --color-workhorse-bright: #f5bd4a;
+  --color-mastermind: #7fb1ff;
+  --color-mastermind-soft: rgba(91, 157, 255, 0.14);
+  --color-workhorse: #ffc23d;
+  --color-workhorse-bright: #ffb400;
   --color-workhorse-soft: rgba(245, 189, 74, 0.14);
   --color-critic: #ff7a8a;
   --color-critic-soft: rgba(255, 122, 138, 0.14);
@@ -89,7 +89,7 @@ input, select, textarea { font: inherit; }
   color: var(--color-ink);
   color-scheme: dark;
 }
-.theme-night :focus-visible { outline-color: #9d9bff; }
+.theme-night :focus-visible { outline-color: #7fb1ff; }
 /* restore day tokens inside night (e.g. the footer, which draws its own night sky) */
 .theme-day {
   --color-white: #ffffff;
@@ -109,7 +109,7 @@ input, select, textarea { font: inherit; }
 
 /* glowing text gradient used once, in the hero */
 .text-glow {
-  background: linear-gradient(100deg, #f4f2ff 20%, #f5bd4a 45%, #ff7a8a 65%, #9d9bff 85%);
+  background: linear-gradient(100deg, #f4f2ff 15%, #ffb400 45%, #5b9dff 75%, #a8c8ff 95%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
@@ -117,7 +117,7 @@ input, select, textarea { font: inherit; }
 .spotlight { position: relative; isolation: isolate; }
 .spotlight::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .25s;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(157,155,255,.18), transparent 45%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(91,157,255,.18), transparent 45%);
 }
 .spotlight:hover::before { opacity: 1; }
 
@@ -131,9 +131,9 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 html.has-cursor input:not([type="checkbox"]):not([type="radio"]),
 html.has-cursor textarea { cursor: text !important; }
 .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; will-change: transform; }
-.cursor-dot { width: 7px; height: 7px; border-radius: 999px; background: #ee7276; box-shadow: 0 0 10px rgba(238,114,118,.8); transition: opacity .2s, width .2s, height .2s; }
-.cursor-ring { width: 32px; height: 32px; border: 1.5px solid rgba(157,155,255,.75); border-radius: 999px; transition: opacity .2s, border-color .2s, background-color .2s; mix-blend-mode: normal; }
-.cursor-ring[data-state="lock"] { border-color: #ee7276; background: rgba(238,114,118,.07); }
+.cursor-dot { width: 7px; height: 7px; border-radius: 999px; background: #ffb400; box-shadow: 0 0 10px rgba(255,180,0,.8); transition: opacity .2s, width .2s, height .2s; }
+.cursor-ring { width: 32px; height: 32px; border: 1.5px solid rgba(91,157,255,.8); border-radius: 999px; transition: opacity .2s, border-color .2s, background-color .2s; mix-blend-mode: normal; }
+.cursor-ring[data-state="lock"] { border-color: #ffb400; background: rgba(255,180,0,.07); }
 .cursor-dot[data-state="lock"] { width: 5px; height: 5px; }
 .cursor-ring[data-state="text"], .cursor-dot[data-state="text"] { opacity: 0 !important; }
 .cursor-spark { position: fixed; z-index: 9999; width: 5px; height: 5px; border-radius: 999px; pointer-events: none; }

@@ -10,7 +10,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 
 /* ---------------- Fireworks (hero backdrop) ---------------- */
 
-const FW_COLORS = ["#9d9bff", "#f5bd4a", "#ff7a8a", "#4fd6c6", "#ffffff"];
+const FW_COLORS = ["#5b9dff", "#ffb400", "#ff7a8a", "#4fd6c6", "#ffffff"];
 
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; c: string; r: number };
 type Rocket = { x: number; y: number; vy: number; tx: number; ty: number; c: string };

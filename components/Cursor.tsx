@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
  * Fine pointers only (mouse/trackpad); text fields keep the native caret; bursts respect reduced motion.
  */
 const INTERACTIVE = 'a, button, [role="tab"], [role="radio"], summary, select, .spotlight';
-const BURST_COLORS = ["#9d9bff", "#f5bd4a", "#ff7a8a", "#4fd6c6"];
+const BURST_COLORS = ["#5b9dff", "#ffb400", "#ff7a8a", "#4fd6c6"];
 
 export function Cursor() {
   const dot = useRef<HTMLDivElement>(null);

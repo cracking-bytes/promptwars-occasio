@@ -1,56 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 474.7 408.0" width="475" height="408">
 <g transform="translate(24.00 24.00) scale(4.44444) translate(-44 -13)">
       <g id="cal">
-        <path id="outline" d="M50.50 36.0 V85.50 Q50.50 89.00 54.00 89.00 H102.2" fill="none" stroke="#A8323C" stroke-width="3.0" stroke-linecap="butt" stroke-linejoin="round" />
-        <path id="stub" d="M113.0 36.0 V41" fill="none" stroke="#A8323C" stroke-width="3.0" />
+        <path id="outline" d="M50.50 36.0 V85.50 Q50.50 89.00 54.00 89.00 H102.2" fill="none" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="butt" stroke-linejoin="round" />
+        <path id="stub" d="M113.0 36.0 V41" fill="none" stroke="#1D4ED8" stroke-width="3.0" />
         <mask id="ringCut" maskUnits="userSpaceOnUse" x="40" y="10" width="110" height="40">
           <rect x="40" y="10" width="110" height="40" fill="#fff" />
           <rect x="59.8" y="15.8" width="6.6" height="15" rx="3.3" fill="#000" />
           <rect x="98.1" y="15.8" width="6.6" height="15" rx="3.3" fill="#000" />
         </mask>
-        <path id="header" d="M49 36.5 V26.5 Q49 22 53.5 22 H110.0 Q114.5 22 114.5 26.5 V36.5 Z" fill="#A8323C" mask="url(#ringCut)" />
+        <path id="header" d="M49 36.5 V26.5 Q49 22 53.5 22 H110.0 Q114.5 22 114.5 26.5 V36.5 Z" fill="#1D4ED8" mask="url(#ringCut)" />
         <g id="rings">
-          <rect x="60.6" y="16.6" width="5" height="13.4" rx="2.5" fill="#EE7276" />
-          <rect x="98.9" y="16.6" width="5" height="13.4" rx="2.5" fill="#EE7276" />
+          <rect x="60.6" y="16.6" width="5" height="13.4" rx="2.5" fill="#5B9DFF" />
+          <rect x="98.9" y="16.6" width="5" height="13.4" rx="2.5" fill="#5B9DFF" />
         </g>
-        <polygon id="flap" points="114.5,78 101,90.5 101,78" fill="#A8323C" stroke="#A8323C" stroke-width="0.8" stroke-linejoin="round" />
+        <polygon id="flap" points="114.5,78 101,90.5 101,78" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="0.8" stroke-linejoin="round" />
         <g id="burst">
-          <path d="M96.12 73.61 Q78.68 57.34 56.73 66.66 Q77.78 62.46 96.12 73.61 Z" fill="#A8323C" />
-          <path d="M95.09 70.46 Q85.48 51.87 64.80 55.02 Q83.67 55.44 95.09 70.46 Z" fill="#EE7276" />
-          <path d="M98.25 69.44 Q93.44 45.62 69.47 41.66 Q89.83 49.36 98.25 69.44 Z" fill="#A8323C" />
-          <path d="M99.15 66.25 Q101.95 48.70 85.58 41.76 Q98.45 50.63 99.15 66.25 Z" fill="#EE7276" />
-          <path d="M102.06 67.24 Q109.10 51.83 95.65 41.52 Q104.05 53.09 102.06 67.24 Z" fill="#A8323C" />
-          <path d="M104.00 65.00 Q112.58 53.25 104.00 41.50 Q108.58 53.25 104.00 65.00 Z" fill="#EE7276" />
-          <path d="M105.94 67.24 Q119.38 56.93 112.35 41.52 Q114.33 55.68 105.94 67.24 Z" fill="#A8323C" />
-          <path d="M108.85 66.25 Q124.69 57.89 123.39 40.02 Q121.19 55.95 108.85 66.25 Z" fill="#EE7276" />
-          <path d="M109.66 69.34 Q125.84 67.14 128.04 50.96 Q122.16 63.46 109.66 69.34 Z" fill="#A8323C" />
-          <path d="M112.75 70.15 Q124.79 71.25 130.24 60.46 Q122.85 67.75 112.75 70.15 Z" fill="#EE7276" />
-          <path d="M56.73 63.26 Q57.31 66.09 60.13 66.66 Q57.31 67.24 56.73 70.06 Q56.15 67.24 53.33 66.66 Q56.15 66.09 56.73 63.26 Z" fill="#EE7276" />
-          <path d="M69.47 37.46 Q70.19 40.94 73.67 41.66 Q70.19 42.37 69.47 45.86 Q68.76 42.37 65.27 41.66 Q68.76 40.94 69.47 37.46 Z" fill="#EE7276" />
-          <path d="M95.65 38.12 Q96.23 40.95 99.05 41.52 Q96.23 42.10 95.65 44.92 Q95.08 42.10 92.25 41.52 Q95.08 40.95 95.65 38.12 Z" fill="#EE7276" />
-          <path d="M112.35 37.32 Q113.06 40.81 116.55 41.52 Q113.06 42.24 112.35 45.72 Q111.63 42.24 108.15 41.52 Q111.63 40.81 112.35 37.32 Z" fill="#EE7276" />
-          <path d="M128.04 47.56 Q128.62 50.38 131.44 50.96 Q128.62 51.54 128.04 54.36 Q127.46 51.54 124.64 50.96 Q127.46 50.38 128.04 47.56 Z" fill="#EE7276" />
-          <path d="M130.24 57.06 Q130.82 59.88 133.64 60.46 Q130.82 61.03 130.24 63.86 Q129.66 61.03 126.84 60.46 Q129.66 59.88 130.24 57.06 Z" fill="#A8323C" />
-          <path d="M124.00 41.40 Q124.78 45.22 128.60 46.00 Q124.78 46.78 124.00 50.60 Q123.22 46.78 119.40 46.00 Q123.22 45.22 124.00 41.40 Z" fill="#A8323C" />
-          <path d="M130.00 24.80 Q130.54 27.46 133.20 28.00 Q130.54 28.54 130.00 31.20 Q129.46 28.54 126.80 28.00 Q129.46 27.46 130.00 24.80 Z" fill="#EE7276" />
-          <path d="M84.00 61.40 Q84.44 63.56 86.60 64.00 Q84.44 64.44 84.00 66.60 Q83.56 64.44 81.40 64.00 Q83.56 63.56 84.00 61.40 Z" fill="#A8323C" />
-          <path d="M96.00 49.60 Q96.41 51.59 98.40 52.00 Q96.41 52.41 96.00 54.40 Q95.59 52.41 93.60 52.00 Q95.59 51.59 96.00 49.60 Z" fill="#EE7276" />
-          <path d="M72.00 71.60 Q72.41 73.59 74.40 74.00 Q72.41 74.41 72.00 76.40 Q71.59 74.41 69.60 74.00 Q71.59 73.59 72.00 71.60 Z" fill="#EE7276" />
-          <circle cx="66.00" cy="62.00" r="1.0" fill="#A8323C" />
-          <circle cx="74.00" cy="47.00" r="1.1" fill="#EE7276" />
-          <circle cx="86.00" cy="62.00" r="0.9" fill="#EE7276" />
-          <circle cx="99.00" cy="50.00" r="1.0" fill="#A8323C" />
-          <circle cx="105.00" cy="45.00" r="0.9" fill="#EE7276" />
-          <circle cx="89.00" cy="45.50" r="0.8" fill="#A8323C" />
-          <circle cx="113.00" cy="60.00" r="1.0" fill="#A8323C" />
-          <circle cx="118.00" cy="40.00" r="1.1" fill="#EE7276" />
-          <circle cx="126.00" cy="38.00" r="1.0" fill="#A8323C" />
-          <circle cx="125.00" cy="56.00" r="1.0" fill="#EE7276" />
-          <circle cx="132.00" cy="44.00" r="0.9" fill="#EE7276" />
-          <circle cx="122.00" cy="20.00" r="1.0" fill="#EE7276" />
-          <circle cx="78.00" cy="78.00" r="0.9" fill="#A8323C" />
-          <circle cx="66.00" cy="80.00" r="0.8" fill="#EE7276" />
-          <circle cx="60.00" cy="46.00" r="0.8" fill="#A8323C" />
+          <polygon points="98.01,75.53 84.51,76.43 85.86,78.86 98.10,76.14" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="98.21,73.40 85.82,69.60 84.03,72.29 98.06,74.10" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="99.49,70.30 89.18,59.03 87.61,62.87 98.85,71.01" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="101.59,68.94 95.93,53.90 91.90,54.76 100.71,69.37" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="104.74,68.53 106.79,53.22 103.46,53.84 103.94,68.49" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="106.56,68.46 113.45,51.43 109.75,48.84 105.53,68.15" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="108.67,69.77 119.37,58.33 115.72,57.00 107.95,69.20" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="92.48,50.56 89.01,41.78 86.48,44.42 91.00,51.32" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="86.45,60.13 81.78,55.40 79.59,56.84 85.80,60.92" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="70.34,45.06 77.94,47.93 75.92,52.01 68.88,48.19" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="72.33,55.93 76.73,57.11 75.92,59.88 71.59,57.97" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="86.72,48.97 90.16,50.83 88.12,53.49 85.26,51.05" fill="#FFB400" stroke="#FFB400" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="99.86,43.72 101.24,48.74 97.71,49.44 97.18,44.19" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="107.02,45.37 108.16,49.34 104.95,49.74 104.61,45.80" fill="#FFB400" stroke="#FFB400" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="109.36,41.89 115.14,43.80 113.09,48.66 107.67,45.50" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="117.63,41.50 121.48,44.38 117.83,47.86 114.94,44.20" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="120.83,50.82 124.53,53.13 121.65,56.65 118.61,53.46" fill="#FFB400" stroke="#FFB400" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="62.60,61.78 69.09,62.30 68.28,66.78 62.00,65.18" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="72.74,64.30 76.72,65.34 75.72,68.04 71.99,66.35" fill="#FFB400" stroke="#FFB400" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="80.34,65.52 85.68,66.45 84.74,69.92 79.63,68.15" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="65.36,74.44 69.04,74.05 68.91,76.93 65.36,76.61" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="75.18,74.69 80.40,73.21 81.24,77.20 75.72,77.72" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="126.02,38.80 129.65,40.30 127.59,43.54 124.57,41.31" fill="#FFB400" stroke="#FFB400" stroke-width="0.5" stroke-linejoin="round" />
+          <polygon points="125.83,59.46 128.89,62.25 125.70,64.79 123.47,61.44" fill="#5B9DFF" stroke="#5B9DFF" stroke-width="0.5" stroke-linejoin="round" />
+          <path d="M127.50 24.80 Q128.21 28.29 131.70 29.00 Q128.21 29.71 127.50 33.20 Q126.79 29.71 123.30 29.00 Q126.79 28.29 127.50 24.80 Z" fill="#FFB400" />
+          <path d="M132.00 47.60 Q132.58 50.42 135.40 51.00 Q132.58 51.58 132.00 54.40 Q131.42 51.58 128.60 51.00 Q131.42 50.42 132.00 47.60 Z" fill="#FFB400" />
+          <path d="M96.00 38.10 Q96.41 40.09 98.40 40.50 Q96.41 40.91 96.00 42.90 Q95.59 40.91 93.60 40.50 Q95.59 40.09 96.00 38.10 Z" fill="#FFB400" />
         </g>
       </g>
     </g>

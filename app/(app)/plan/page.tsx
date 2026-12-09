@@ -217,9 +217,11 @@ function Planner() {
 
           {phase === "error" && (
             <div role="alert" className="rounded-2xl border-2 border-critic bg-critic-soft p-5">
-              <p className="font-bold text-critic">The plan couldn&apos;t be finished.</p>
-              <p className="mt-1 text-ink">{errorMsg}</p>
-              <p className="mt-1 text-sm text-ink-2">No partial or unchecked plan is shown. Your details are saved.</p>
+              <p className="display text-xl font-extrabold text-critic">{funnyError(errorMsg).title}</p>
+              <p className="mt-1 text-ink">{funnyError(errorMsg).joke}</p>
+              <p className="mt-2 text-sm text-ink-2">
+                What actually happened: {errorMsg} No partial or unchecked plan is shown, and your details are saved.
+              </p>
               <div className="mt-3 flex gap-2">
                 {retryable && (
                   <button onClick={run} className="rounded-full bg-ink px-5 py-2 text-sm font-bold text-white hover:bg-critic">
@@ -269,6 +271,17 @@ function Planner() {
       )}
     </main>
   );
+}
+
+/** Humorous headline + line for each failure type; the real error is always shown underneath. */
+function funnyError(msg: string): { title: string; joke: string } {
+  if (/rate limit|too many|try again in/i.test(msg)) return { title: "The planners need a chai break.", joke: "You've been planning faster than they can sip. Give them a minute, then try again." };
+  if (/unavailable|busy|overloaded/i.test(msg)) return { title: "Our planners are stuck in baraat traffic.", joke: "The band is playing, the horse won't move, and nobody can get through. Try again in a moment." };
+  if (/malformed/i.test(msg)) return { title: "Workhorse handed in its homework in crayon. Twice.", joke: "We asked it to redo it neatly and it drew a sun again. We refused to show you a half-checked plan." };
+  if (/cancel/i.test(msg)) return { title: "You called off the party.", joke: "No hard feelings. The caterers are only slightly upset. Your details are right where you left them." };
+  if (/connection|closed|network|fetch/i.test(msg)) return { title: "The connection left the party early.", joke: "Probably went to find parking. Check your internet and try again." };
+  if (/api key|server is missing/i.test(msg)) return { title: "The planners forgot their invitations at home.", joke: "They're at the gate without a pass. This one's on us, not you." };
+  return { title: "Well, that didn't go to plan.", joke: "Ironic, for a planner. Give it another go." };
 }
 
 /** User-facing progress: real events, translated into plain language. No transcript, no fake ETA. */

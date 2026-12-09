@@ -9,6 +9,7 @@ import { useMode } from "@/lib/useMode";
 const NAV = [
   { href: "/occasions", label: "Occasions" },
   { href: "/how-it-works", label: "How it works" },
+  { href: "/team", label: "Built by" },
 ];
 
 export function SiteHeader() {
