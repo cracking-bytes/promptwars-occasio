@@ -28,7 +28,42 @@
 ---
 
 ## Contents
-1. [About Occasio](#1-about-occasio) · 2. [Problem statement](#2-problem-statement) · 3. [Our solution](#3-our-solution) · 4. [Key features](#4-key-features) · 5. [Meet the Agent Trio](#5-meet-the-agent-trio) · 6. [Event Intelligence Profiles](#6-event-intelligence-profiles) · 7. [Product showcase](#7-product-showcase) · 8. [User journey](#8-user-journey) · 9. [System architecture](#9-system-architecture) · 10. [Under the hood](#10-how-it-works--under-the-hood) · 11. [Validation & reliability](#11-validation--reliability) · 12. [API reference](#12-api-reference) · 13. [Technology stack](#13-technology-stack) · 14. [Directory structure](#14-project-directory-structure) · 15. [Prompt engineering](#15-prompt-engineering-strategy) · 16. [Development prompts](#16-development-prompts) · 17. [AI skills & tools](#17-ai-skills--tools-used) · 18. [Testing](#18-testing--quality-assurance) · 19. [Security & privacy](#19-security--privacy) · 20. [Local setup](#20-installation--local-setup) · 21. [Deployment](#21-deployment) · 22. [Assumptions & limitations](#22-assumptions--current-limitations) · 23. [Roadmap](#23-future-roadmap) · 24. [Developer](#24-developer) · 25. [Credits](#25-acknowledgements--hackathon-attribution) · 26. [License](#26-license)
+
+1. [About Occasio](#1-about-occasio)
+2. [Problem statement](#2-problem-statement)
+3. [Our solution](#3-our-solution)
+4. [Key features](#4-key-features)
+5. [Meet the Agent Trio](#5-meet-the-agent-trio)
+   - Mastermind
+   - Workhorse
+   - Devil's Advocate
+6. [Event Intelligence Profiles](#6-event-intelligence-profiles)
+   - Event categories
+   - Cultural adaptation
+   - Indian wedding specialisation
+7. [Product showcase](#7-product-showcase)
+8. [User journey](#8-user-journey)
+9. [System architecture](#9-system-architecture)
+10. [How it works: under the hood](#10-how-it-works--under-the-hood)
+   - Agent orchestration
+   - Agent communication
+   - Feedback & self-correction loop
+11. [Validation & reliability](#11-validation--reliability)
+12. [API reference](#12-api-reference)
+13. [Technology stack](#13-technology-stack)
+14. [Project directory structure](#14-project-directory-structure)
+15. [Prompt engineering strategy](#15-prompt-engineering-strategy)
+16. [Development prompts](#16-development-prompts)
+17. [AI skills & tools used](#17-ai-skills--tools-used)
+18. [Testing & quality assurance](#18-testing--quality-assurance)
+19. [Security & privacy](#19-security--privacy)
+20. [Installation & local setup](#20-installation--local-setup)
+21. [Deployment](#21-deployment)
+22. [Assumptions & current limitations](#22-assumptions--current-limitations)
+23. [Future roadmap](#23-future-roadmap)
+24. [Developer](#24-developer)
+25. [Acknowledgements & hackathon attribution](#25-acknowledgements--hackathon-attribution)
+26. [License](#26-license)
 
 ---
 
@@ -120,43 +155,44 @@ A **lightweight registry** ([`lib/profiles.ts`](lib/profiles.ts)) holds plain da
 
 ```mermaid
 flowchart LR
-  A([Land on Occasio]) --> B{Try an example?}
-  B -- yes --> R
-  B -- no --> S1[1 · Pick occasion<br/>+ describe it]
-  S1 --> S2[2 · Essentials<br/>date · days · guests · budget]
-  S2 --> S3[3 · Make it yours<br/>functions · traditions · stay · hampers]
-  S3 --> R[4 · Review]
-  R --> P[[Plan my event]]
-  P --> L[Live progress<br/>real backend events]
-  L --> V{Verdict}
-  V --> D[Dashboard<br/>Budget · Schedule · Checklist · Risks · Hampers]
-  D --> E[Export · Print · Saved to My plans]
-  D -. curious? .-> J[Judge view<br/>Audit + agent transcript]
+  A(["Land on Occasio"]) --> B{"Try an example?"}
+  B -- "yes" --> R
+  B -- "no" --> S1["Step 1: pick the occasion and describe it"]
+  S1 --> S2["Step 2: date, days, guests, budget"]
+  S2 --> S3["Step 3: functions, traditions, stay, hampers"]
+  S3 --> R["Step 4: review"]
+  R --> P[["Plan my event"]]
+  P --> L["Live progress from real backend events"]
+  L --> V{"Verdict"}
+  V --> D["Dashboard: budget, schedule, checklist, risks, hampers"]
+  D --> E["Export, print, saved to My plans"]
+  D -. "curious?" .-> J["Judge view: audit trail and agent transcript"]
 ```
 
 ## 9. System architecture
 
 ```mermaid
 flowchart LR
-  subgraph Browser
-    UI[Next.js app<br/>Planner wizard · Dashboard · Judge view]
-    LS[(localStorage<br/>My plans)]
+  subgraph BR["Browser"]
+    UI["Next.js app: planner wizard, dashboard, Judge view"]
+    LS[("localStorage: My plans")]
   end
-  subgraph CR [Google Cloud Run · asia-south1]
-    API[POST /api/plan<br/>route handler]
-    VAL0[Input validation<br/>Zod + cross-field rules<br/>rate limit · size cap]
-    ORC[Orchestrator<br/>state machine + issue ledger]
-    PRO[(Event Intelligence<br/>Profiles)]
-    LLM[LLM layer<br/>JSON schema · retries<br/>fallback · repair]
-    DV[Deterministic validators<br/>33 rule codes]
+  subgraph CR["Google Cloud Run (asia-south1)"]
+    API["POST /api/plan route handler"]
+    VAL0["Input validation: Zod, cross-field rules, rate limit, size cap"]
+    ORC["Orchestrator: state machine and issue ledger"]
+    PRO[("Event Intelligence Profiles")]
+    LLM["LLM layer: JSON schema, retries, fallback, repair"]
+    DV["Deterministic validators: 33 rule codes"]
   end
-  G[(Google Gemini<br/>3.5 Flash-Lite → 3.1 Flash-Lite)]
-  UI -- JSON --> API
-  API -- NDJSON stream --> UI
+  G[("Google Gemini: 3.5 Flash-Lite, fallback 3.1 Flash-Lite")]
+  UI -- "JSON" --> API
+  API -- "NDJSON stream" --> UI
   UI <--> LS
   API --> VAL0 --> ORC
   PRO --> ORC
-  ORC <--> LLM <--> G
+  ORC <--> LLM
+  LLM <--> G
   ORC <--> DV
 ```
 
@@ -179,29 +215,29 @@ Agents never chat freely. They exchange **typed artifacts** inside fenced blocks
 sequenceDiagram
   autonumber
   participant U as User
-  participant API as /api/plan
+  participant API as API route
   participant M as Mastermind
   participant W as Workhorse
   participant C as Code checks
   participant D as Devil's Advocate
-  U->>API: event details (+ profile inputs)
-  API->>M: event profile + user data
-  M-->>API: TaskPlan (tasks + dependsOn)
-  API->>W: tasks + profile + user data
-  W-->>API: EventPlan
-  loop up to 2 correction rounds
-    API->>C: run 33 rule codes
-    C-->>API: findings (facts)
-    API->>D: plan + findings + previous issues
-    D-->>API: issues + compromises
-    alt critical/major issues open
-      API->>W: revise flagged + dependent tasks only (kept items, locked totals)
-      W-->>API: Revision → merged, ids renumbered
-    else nothing blocking
-      API-->>U: stop early
+  U->>API: Event details and profile inputs
+  API->>M: Event profile and user data
+  M-->>API: Task plan with dependencies
+  API->>W: Tasks, profile and user data
+  W-->>API: Full event plan
+  loop Up to 2 correction rounds
+    API->>C: Run 33 rule codes
+    C-->>API: Findings (facts)
+    API->>D: Plan, findings, previous issues
+    D-->>API: Issues and compromises
+    alt Critical or major issues open
+      API->>W: Revise flagged and dependent tasks only
+      W-->>API: Revision merged, ids renumbered
+    else Nothing blocking
+      API-->>U: Stop early
     end
   end
-  API-->>U: result + verdict (computed in code), streamed live
+  API-->>U: Result and verdict computed in code, streamed live
 ```
 
 **Resilience:** retry with backoff, then model fallback; a 90 s per-call timeout; a 200 s overall budget; one **repair** attempt for malformed JSON (the model sees its own output plus the exact Zod errors). Any failure ends with an error event and a retry button, never a half-checked plan.
@@ -225,19 +261,19 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-  R[POST /api/plan] --> S{body ≤ 8 KB?}
-  S -- no --> E413[413 Too large]
-  S -- yes --> J{valid JSON?}
-  J -- no --> E400a[400 Body must be JSON]
-  J -- yes --> Z{Zod + cross-field checks}
-  Z -- fail --> E400[400 · field errors]
-  Z -- ok --> RL{rate limit<br/>6 per 10 min per IP}
-  RL -- exceeded --> E429[429 + retry-after]
-  RL -- ok --> CC{≤ 4 concurrent plans}
-  CC -- busy --> E503[503 busy]
-  CC -- ok --> ST[200 · NDJSON stream]
-  ST --> EV[stage · tasks · findings · review · revision · log]
-  EV --> END{{result or error event}}
+  R["POST /api/plan"] --> S{"Body under 8 KB?"}
+  S -- "no" --> E413["413: too large"]
+  S -- "yes" --> J{"Valid JSON?"}
+  J -- "no" --> E400a["400: body must be JSON"]
+  J -- "yes" --> Z{"Zod and cross-field checks"}
+  Z -- "fail" --> E400["400: field errors"]
+  Z -- "ok" --> RL{"Rate limit: 6 per 10 min per IP"}
+  RL -- "exceeded" --> E429["429 with retry-after"]
+  RL -- "ok" --> CC{"Fewer than 4 concurrent plans?"}
+  CC -- "busy" --> E503["503: busy"]
+  CC -- "ok" --> ST["200: NDJSON stream"]
+  ST --> EV["stage, tasks, findings, review, revision, log events"]
+  EV --> DONE(["result or error event"])
 ```
 
 <details>
