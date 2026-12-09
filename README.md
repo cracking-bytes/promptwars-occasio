@@ -481,6 +481,13 @@ Full expected-vs-actual results: [TEST_CASES.md](TEST_CASES.md).
 - **Privacy:** no accounts, no database. Plans live in your browser's localStorage.
 - **Known:** `npm audit` reports PostCSS advisories in Next 15's *build-time* CSS tooling. The app only processes its own CSS; the fix needs a Next 16 upgrade.
 
+### Accessibility
+
+- The planner uses native form inputs, labels and buttons, and results are in labelled tabs (Budget, Schedule, Checklist, Risks, Audit).
+- Body text uses Atkinson Hyperlegible, a font designed for low-vision readers.
+- Fireworks, the intro splash and the custom cursor are decorative only — the plan, budget and checklist work without them.
+- Not yet formally tested with a screen reader or keyboard-only navigation.
+
 ## 20. Installation & local setup
 
 ```bash
