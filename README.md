@@ -16,7 +16,7 @@
 ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod_4-3E67B1?logo=zod&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-63_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-74_passing-6E9F18?logo=vitest&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-FFF312?logo=framer&logoColor=black)
 
 </div>
@@ -330,7 +330,7 @@ type OrchestrationEvent =
 | AI | **Google Gemini** via `@google/genai` | JSON-schema constrained output; Flash-Lite is fast enough for a 7-call loop |
 | Validation | **Zod 4** | One schema for the API, LLM output and the Gemini response schema |
 | Charts | **Recharts** | Budget donut (lazy-loaded) |
-| Testing & lint | **Vitest** · **ESLint** | 63 tests (mocked LLM for the agent loop); Next.js + TypeScript lint rules |
+| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 74 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
 | Hosting | **Docker** → **Google Cloud Run** (`asia-south1`) | Scales to zero; capped at 2 instances |
 | Tooling | **sharp** · headless **Chromium** (DevTools Protocol) | Pre-resized images; real screenshots and the demo GIF in this README |
 
@@ -344,20 +344,22 @@ type OrchestrationEvent =
 │   ├── api/plan/route.ts       # POST /api/plan: validation, rate limit, NDJSON stream
 │   ├── not-found.tsx · error.tsx  # humorous error screens
 │   └── layout.tsx · globals.css
-├── components/                 # PlanWizard, AgentFeed, Results, AppShell, Footer, Cursor, fx (motion), …
+├── components/                 # PlanWizard (+ wizard/ steps), Results (+ results/ panels), AgentFeed, AppShell, Footer, Cursor, fx (motion), …
+├── middleware.ts               # per-request nonce Content-Security-Policy
 ├── lib/
-│   ├── orchestrator.ts         # state machine, issue ledger, dependency-aware revisions, verdict
+│   ├── orchestrator.ts         # the pipeline as named steps + pure verdict function
+│   ├── issueLedger.ts · planMerge.ts · config.ts   # issue tracking · plan merging · every tunable number
 │   ├── llm.ts                  # Gemini client, retries, fallback, schema conversion, repair
 │   ├── prompts/                # mastermind.ts · workhorse.ts · critic.ts (versioned)
-│   ├── validators/             # index.ts (core rules) · profile.ts (category rules)
+│   ├── validators/             # budget · schedule · checklist · structure · graph · profile (category rules)
 │   ├── profiles.ts             # Event Intelligence Profiles registry
 │   ├── schemas.ts              # Zod schemas + shared types
 │   └── planForm.ts · savedPlans.ts · useMode.ts · exportMarkdown.ts
-├── tests/                      # validators · orchestrator (mock LLM) · profiles
+├── tests/                      # validators · orchestrator · profiles · API route (+ streamed) · components · storage
 ├── docs/runs/                  # raw NDJSON event streams from real runs
 ├── docs/media/                 # screenshots + demo GIF (captured from the live app)
 ├── public/brand · public/team  # logo kit (web assets) · team photos
-├── scripts/                    # scenarios, screenshot capture, PROMPTS.md generator, image resize
+├── scripts/                    # a11y audit, screenshot capture, scenarios, PROMPTS.md generator, image resize
 ├── Dockerfile                  # multi-stage, non-root, standalone
 └── PROMPTS.md · BUILD_LOG.md · ARCHITECTURE.md · TEST_CASES.md · UX_DESIGN.md · SKILLS.md · SPEC.md
 ```
@@ -459,14 +461,17 @@ Details and honest notes: [SKILLS.md](SKILLS.md).
 
 ## 18. Testing & quality assurance
 
-- **63 automated tests** (Vitest), all passing: validators (21) · profiles & hampers (16) · orchestrator with a scripted mock LLM (12) · API route (6) · rate limiting & client IP (3) · planner form & error messages (5). ESLint (Next.js + TypeScript rules) passes with zero warnings.
+- **74 automated tests** (Vitest), all passing: validators (21) · profiles & hampers (16) · orchestrator with a scripted mock LLM (12) · API route rejections (6) · **streamed API route end to end with a mocked model** (2) · rate limiting & client IP (3) · planner form & error messages (5) · **component tests** for the wizard and dashboard, including keyboard tab navigation (6) · export & saved plans (3).
+- **Coverage** (`npm run test:coverage`): **90.6% of lines** in the backend logic (`lib/`, API route); the agent loop 91.6%, the API route 100%.
+- **ESLint** (Next.js + TypeScript rules) passes with zero warnings; strict TypeScript throughout.
 - The orchestrator tests cover: a normal plan validated in 3 calls · budget overflow → revision of the flagged task plus its dependents → validated · schedule conflict · **persistent problems → stops after 2 rounds and reports *Unresolved*** · AI issue fixed and marked resolved · malformed JSON → one repair → success · malformed twice → retryable error with **no fake plan** · API failure · cyclic task graph re-planned · prompt-injection containment · `<kept_items>` passed to revisions.
 - **Real end-to-end runs** against Gemini (fest, birthday, workshop, ₹5,000 for 200 guests, 3-day wedding with and without hampers), stored as raw streams in `docs/runs/`.
 - **Browser testing** on desktop, ~1000 px and 375 px mobile: fixed horizontal overflow, an SSR hydration mismatch, and a stale-chunk dev issue.
 
 ```bash
-npm test          # 63 tests
-npm run lint      # ESLint, zero warnings
+npm test               # 74 tests
+npm run test:coverage  # coverage report
+npm run lint           # ESLint, zero warnings
 npm run typecheck
 ```
 
@@ -478,16 +483,19 @@ Full expected-vs-actual results: [TEST_CASES.md](TEST_CASES.md).
 - **Input:** Zod bounds on every field, cross-field rules, an 8 KB body cap.
 - **Abuse and cost controls:** per-IP rate limit (using the proxy-appended client IP, so a forged `X-Forwarded-For` can't dodge it), a concurrency cap, at most 7 model calls per plan, a 200 s time budget, Cloud Run capped at 2 instances.
 - **Untrusted AI output:** every response is Zod-validated and rendered as React text only (no `dangerouslySetInnerHTML`); user text is fenced as data in prompts.
-- **Headers and runtime:** a first-party-only **Content-Security-Policy**, HSTS, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, no `X-Powered-By`; the container runs as a non-root user.
+- **Headers and runtime:** a per-request **nonce-based Content-Security-Policy** (no inline scripts allowed), HSTS, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, no `X-Powered-By`; the container runs as a non-root user.
 - **Privacy:** no accounts, no database. Plans live in your browser's localStorage.
-- **Known:** `npm audit` reports PostCSS advisories in Next 15's *build-time* CSS tooling. The app only processes its own CSS; the fix needs a Next 16 upgrade.
+- **Dependencies:** `npm audit` reports **0 vulnerabilities** (Next's internal PostCSS is pinned to the patched release via `overrides`).
 
 ### Accessibility
 
 - The planner uses native form inputs, labels and buttons, and results are in labelled tabs (Budget, Schedule, Checklist, Risks, Audit).
 - Body text uses Atkinson Hyperlegible, a font designed for low-vision readers.
 - Fireworks, the intro splash and the custom cursor are decorative only — the plan, budget and checklist work without them.
-- Not yet formally tested with a screen reader or keyboard-only navigation.
+- **Automated audit** (`node scripts/a11y-audit.mjs <url>`): axe-core WCAG 2.1 A/AA on every page with **0 violations**, plus a keyboard-only walkthrough confirming every focus stop is visibly focused.
+- A **"Motion: off" switch** (footer and app sidebar) stops fireworks, the intro and animations, in addition to honouring the OS reduced-motion setting. The custom cursor is a companion ring; the system cursor always stays visible, and the ring turns off for high-contrast and forced-colour users.
+- All text and colour pairs meet WCAG AA contrast (lowest 4.89:1).
+- Not yet tested with a screen reader.
 
 ## 20. Installation & local setup
 

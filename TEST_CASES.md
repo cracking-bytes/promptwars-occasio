@@ -2,7 +2,9 @@
 
 Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
 
-## 1. Automated tests (`npm test`, Vitest, mocked LLM): **63 / 63 passing**
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **74 / 74 passing** · backend line coverage 90.6%
+
+Also: `tests/route-stream.test.ts` (2: full NDJSON stream with stages in order ending in a computed verdict; mid-run model failure ends in a retryable error with no plan) · `tests/components.test.tsx` (6: wizard validation with aria-invalid, example to Review to submit, occasion radios; dashboard User vs Judge tabs, arrow-key tab navigation, verdict status) · `tests/storage-export.test.ts` (3).
 
 Also: `tests/api.test.ts` (6: non-JSON 400, oversized 413, field errors, past date and bad function day, missing key fails safely with 500, rate limit 429 on the 7th plan) · `tests/ratelimit.test.ts` (3) · `tests/planForm.test.ts` (5: both examples valid end to end, missing essentials, function mistakes, hamper payload, error-message mapping).
 
@@ -90,3 +92,11 @@ Notable real corrections: a registration desk added for 400 attendees, a power-l
 - Cost figures are model estimates, not vendor quotes.
 - The rate limiter is in-memory per instance (a cost guard, not a security boundary).
 - The per-guest food floor is a heuristic and can't prove adequacy.
+
+## 5. Accessibility audit (`node scripts/a11y-audit.mjs`)
+axe-core 4 (WCAG 2.0/2.1 A + AA) on `/`, `/occasions`, `/how-it-works`, `/team`, `/plan`, `/plan?example=wedding` and a 404 page, plus 25 keyboard Tab stops per page.
+
+| Run | Result |
+|---|---|
+| First run | 21 issues: prohibited `aria-label` on a span (animated headline); a link name not matching its visible text; focus outlines animating in from 0 px (`transition-all`) on occasion cards and wizard buttons; contrast flags on elements still mid-fade |
+| After fixes | **0 axe violations on every page**; every focus stop visibly focused (the only remaining items were the Next.js dev overlay, which doesn't exist in production) |

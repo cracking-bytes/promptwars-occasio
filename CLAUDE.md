@@ -11,7 +11,8 @@ Solo hackathon project (PromptWars × Syntax Squad, 9 Dec 2026). Next.js 15 + Ty
 - Max 2 correction rounds; max ~7 LLM calls per plan (+1 repair per malformed response).
 
 ## Commands
-- `npm run dev` · `npm test` · `npm run lint` · `npm run typecheck` · `npm run build`
+- `npm run dev` · `npm test` · `npm run test:coverage` · `npm run lint` · `npm run typecheck` · `npm run build` · `node scripts/a11y-audit.mjs <url>`
+- Tunable numbers live in `lib/config.ts`; never inline them.
 
 ## Layout
 - `app/api/plan/route.ts` — POST, streams NDJSON `OrchestrationEvent`s
