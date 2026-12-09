@@ -5,6 +5,7 @@
  */
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
+import { LLM_RETRY_DELAYS_MS, LLM_TIMEOUT_MS } from "./config";
 
 export type GenerateRequest<T> = {
   agent: "mastermind" | "workhorse" | "critic";
@@ -92,7 +93,7 @@ export class GeminiLLM implements LLM {
     this.ai = new GoogleGenAI({ apiKey });
     this.model = opts?.model ?? process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
     this.fallback = opts?.fallback ?? process.env.GEMINI_FALLBACK_MODEL ?? "gemini-3.1-flash-lite";
-    this.timeoutMs = opts?.timeoutMs ?? 90_000;
+    this.timeoutMs = opts?.timeoutMs ?? LLM_TIMEOUT_MS;
   }
 
   private async callOnce(model: string, system: string, user: string, jsonSchema: unknown, temperature: number): Promise<string> {
@@ -121,10 +122,8 @@ export class GeminiLLM implements LLM {
   /** Call with retry/backoff on transient errors, then fall back to a second model. */
   private async callResilient(system: string, user: string, jsonSchema: unknown, temperature: number): Promise<string> {
     const plan: [string, number][] = [
-      [this.model, 0],
-      [this.model, 1500],
-      [this.fallback, 1000],
-      [this.fallback, 3000],
+      ...LLM_RETRY_DELAYS_MS.primary.map((d): [string, number] => [this.model, d]),
+      ...LLM_RETRY_DELAYS_MS.fallback.map((d): [string, number] => [this.fallback, d]),
     ];
     let last: unknown;
     for (const [model, wait] of plan) {

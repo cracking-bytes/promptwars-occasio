@@ -5,7 +5,8 @@
 import type { EventInput, EventPlan, ValidationFinding } from "../schemas";
 import { toMinutes } from "../schemas";
 import { PROFILES, type ProfileId } from "../profiles";
-import { fmtMoney } from "./index";
+import { fmtMoney } from "./money";
+import { GIFT_BUDGET_TOLERANCE, MONEY_TOLERANCE } from "../config";
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -50,7 +51,7 @@ export function checkFunctions(plan: EventPlan, input: EventInput): ValidationFi
     if (fn.budget !== undefined && fn.budget > 0) {
       const lines = plan.budget.lines.filter((l) => l.function && norm(l.function) === norm(fn.name));
       const spend = lines.reduce((s, l) => s + l.amount, 0);
-      if (spend > fn.budget + 0.5) {
+      if (spend > fn.budget + MONEY_TOLERANCE) {
         out.push({
           code: "FUNCTION_OVER_BUDGET",
           severity: "major",
@@ -96,7 +97,7 @@ export function checkVenueConflicts(plan: EventPlan): ValidationFinding[] {
 export function checkVendorPayments(plan: EventPlan, input: EventInput): ValidationFinding[] {
   const out: ValidationFinding[] = [];
   for (const l of plan.budget.lines) {
-    if (!Number.isFinite(l.advance) || l.advance < 0 || l.advance > l.amount + 0.5) {
+    if (!Number.isFinite(l.advance) || l.advance < 0 || l.advance > l.amount + MONEY_TOLERANCE) {
       out.push({
         code: "ADVANCE_INVALID",
         severity: "critical",
@@ -184,7 +185,7 @@ export function checkHampers(plan: EventPlan, input: EventInput): ValidationFind
   if (hampers.length) {
     const lines = plan.budget.lines.filter((l) => GIFT_LINE.test(`${l.category} ${l.item}`));
     const budgeted = lines.reduce((s, l) => s + l.amount, 0);
-    if (total > budgeted * 1.02 + 0.5) {
+    if (total > budgeted * GIFT_BUDGET_TOLERANCE + MONEY_TOLERANCE) {
       out.push({
         code: "HAMPERS_NOT_BUDGETED",
         severity: "major",

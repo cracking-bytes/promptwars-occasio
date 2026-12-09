@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PROFILE_IDS } from "./profiles";
+import { MAX_EVENT_HORIZON_DAYS, MONEY_TOLERANCE } from "./config";
 
 /* ------------------------------------------------------------------ */
 /* User input                                                          */
@@ -69,7 +70,7 @@ export function checkInputConsistency(input: EventInput, today: string): string[
     if (f.guests > input.guests) errors.push(`"${f.name}" has more guests (${f.guests}) than the total guest count (${input.guests}).`);
     fnBudget += f.budget ?? 0;
   }
-  if (fnBudget > input.budget + 0.5) errors.push(`Function budgets add up to ${Math.round(fnBudget)}, which is more than the total budget (${input.budget}).`);
+  if (fnBudget > input.budget + MONEY_TOLERANCE) errors.push(`Function budgets add up to ${Math.round(fnBudget)}, which is more than the total budget (${input.budget}).`);
   if (input.outstationGuests > input.guests) errors.push("Out-of-town guests can't exceed total guests.");
   return errors;
 }
@@ -78,7 +79,7 @@ export function checkInputConsistency(input: EventInput, today: string): string[
 export function checkInputDates(input: EventInput, today: string): string[] {
   const errors: string[] = [];
   if (input.eventDate < today) errors.push("Event date is in the past.");
-  const max = addDays(today, 730);
+  const max = addDays(today, MAX_EVENT_HORIZON_DAYS);
   if (input.eventDate > max) errors.push("Event date must be within 2 years.");
   if (Number.isNaN(Date.parse(input.eventDate + "T00:00:00Z")))
     errors.push("Event date is not a real calendar date.");
