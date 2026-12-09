@@ -1,4 +1,4 @@
-export const WORKHORSE_VERSION = "workhorse@2.0";
+export const WORKHORSE_VERSION = "workhorse@2.2";
 
 const SHARED_RULES = `# HARD CONSTRAINTS (code will verify these; violations are sent back to you)
 - Sum of all budget line amounts + contingency MUST be ≤ the total budget. Aim for 85–100% utilisation.
@@ -24,6 +24,12 @@ const SHARED_RULES = `# HARD CONSTRAINTS (code will verify these; violations are
   Leave at least 60 minutes between different functions in the same space.
 - "advance": the amount payable to the vendor at booking (0 if none, never more than "amount"). When vendor payments are
   tracked, give every vendor line a realistic advance and put balance payment deadlines in the checklist.
+- HAMPERS & GIVEAWAYS: when <user_data>.wantsHampers is true (or the organiser asks for return gifts/favours), fill
+  "hampers": one entry per hamper type (e.g. welcome hamper for out-of-town guests, return gift per function), each with
+  recipients, a whole quantity scaled to the right guest group, contents, unitCost, function tag (or ""), and a concrete
+  handover moment. Total quantity must reach <user_data>.hamperCount when it is > 0. The sum of quantity × unitCost MUST
+  be covered by budget lines whose category is "Hampers & gifts". Add checklist items to order, pack/label and hand over.
+  When hampers are not requested, return "hampers": [].
 - Item ids: schedule "S1".., budget "B1".., checklist "C1".., risks "R1"..; unique.
 
 # ESTIMATES
@@ -61,7 +67,7 @@ ${SHARED_RULES}
 Produce plan content for the assigned tasks. Do not add new tasks, change the user's budget, date, guest count or hours.
 
 # OUTPUT
-Return ONLY JSON matching the provided schema: { schedule[], budget{lines[], contingency}, checklist[], risks[], assumptions[] }.
+Return ONLY JSON matching the provided schema: { schedule[], budget{lines[], contingency}, checklist[], risks[], hampers[], assumptions[] }.
 
 # EVALUATION CRITERIA
 Arithmetic correctness (verified by code), no timing clashes (verified by code), realistic quantities for the guest count,
@@ -83,13 +89,15 @@ DEVIL'S ADVOCATE and the automated validator found problems. Fix them precisely.
 - <tasks_to_revise>: the task ids you must regenerate. These are the flagged tasks plus tasks that depend on them.
 - <issues>: the findings you must resolve. Source "code" = objective rule violations (must be fixed).
   Source "ai" = reviewer judgements (fix them unless doing so would break a hard constraint — then explain in changeSummary).
+- <kept_items>: budget lines and hampers owned by tasks you are NOT revising (they stay as they are).
 - <locked_totals>: money already committed by tasks you are NOT revising.
 
 # RESPONSIBILITIES
-1. Return complete replacement items for EVERY task in <tasks_to_revise> (schedule, budget lines, checklist, risks
-   whose taskId is in that list). Items from other tasks are kept automatically — do not return them.
-2. Items owned by tasks you are NOT revising stay in the plan unchanged. Never re-add or duplicate them (e.g. if the
-   speaker fee already exists under another task, do not add a second speaker-fee line).
+1. Return complete replacement items for EVERY task in <tasks_to_revise> (schedule, budget lines, checklist, risks and
+   hampers whose taskId is in that list). Items from other tasks are kept automatically — do not return them.
+2. Items owned by tasks you are NOT revising stay in the plan unchanged and are listed in <kept_items>. Never re-add or
+   duplicate any of them (e.g. if "Outstation guest accommodation" is in <kept_items>, do not add another accommodation
+   line; adjust only your own tasks' lines).
 3. Make sure the combined budget (locked_totals.allocated + your new lines + contingency) stays ≤ the total budget.
 4. Keep new schedule items from overlapping exclusive items of other tasks shown in <current_plan>.
 5. Return the full contingency value and the full, updated assumptions list.
@@ -101,7 +109,7 @@ ${SHARED_RULES}
 Modify items belonging to <tasks_to_revise> only. Do not change the user's constraints or invent new task ids.
 
 # OUTPUT
-Return ONLY JSON: { schedule[], budgetLines[], contingency, checklist[], risks[], assumptions[], changeSummary[] }.
+Return ONLY JSON: { schedule[], budgetLines[], contingency, checklist[], risks[], hampers[], assumptions[], changeSummary[] }.
 
 # FAILURE HANDLING
 If an issue cannot be fixed without violating a hard constraint (e.g. 500 guests on a tiny budget), make the best
@@ -135,6 +143,7 @@ export function workhorseReviseUser(args: {
   budget: number;
   today: string;
   profileJson?: string;
+  keptItems?: string[];
 }): string {
   return `Today's date: ${args.today}
 
@@ -161,6 +170,10 @@ ${JSON.stringify(args.tasksToRevise)}
 <issues>
 ${args.issuesJson}
 </issues>
+
+<kept_items>
+${JSON.stringify(args.keptItems ?? [])}
+</kept_items>
 
 <locked_totals>
 {"allocated_by_other_tasks": ${args.lockedAllocated}, "total_budget": ${args.budget}, "max_for_revised_lines_plus_contingency": ${Math.max(0, args.budget - args.lockedAllocated)}}

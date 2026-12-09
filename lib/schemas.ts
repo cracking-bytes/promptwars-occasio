@@ -39,6 +39,10 @@ export const EventInputSchema = z.object({
   needsTransport: z.boolean().optional().default(false),
   familyRoles: z.string().trim().max(400).optional().default(""),
   trackVendorPayments: z.boolean().optional().default(false),
+  // hampers & giveaways
+  wantsHampers: z.boolean().optional().default(false),
+  hamperCount: z.number().int().min(0).max(100_000).optional().default(0),
+  hamperNotes: z.string().trim().max(300).optional().default(""),
 });
 export type EventInput = z.infer<typeof EventInputSchema>;
 export type EventFunction = EventInput["functions"][number];
@@ -159,6 +163,19 @@ export const RiskSchema = z.object({
 });
 export type Risk = z.infer<typeof RiskSchema>;
 
+export const HamperSchema = z.object({
+  id: z.string().min(1).max(16),
+  taskId: z.string().max(12),
+  name: z.string().min(1).max(80),
+  recipients: z.string().max(120),
+  quantity: z.number().int(),
+  unitCost: z.number(),
+  contents: z.array(z.string().max(60)).max(10),
+  function: z.string().max(40).default(""),
+  handover: z.string().max(140),
+});
+export type Hamper = z.infer<typeof HamperSchema>;
+
 export const EventPlanSchema = z.object({
   schedule: z.array(ScheduleItemSchema).max(60),
   budget: z.object({
@@ -167,6 +184,7 @@ export const EventPlanSchema = z.object({
   }),
   checklist: z.array(ChecklistItemSchema).max(60),
   risks: z.array(RiskSchema).max(20),
+  hampers: z.array(HamperSchema).max(12).default([]),
   assumptions: z.array(z.string().max(250)).max(15),
 });
 export type EventPlan = z.infer<typeof EventPlanSchema>;
@@ -178,6 +196,7 @@ export const RevisionSchema = z.object({
   contingency: z.number(),
   checklist: z.array(ChecklistItemSchema).max(60),
   risks: z.array(RiskSchema).max(20),
+  hampers: z.array(HamperSchema).max(12).default([]),
   assumptions: z.array(z.string().max(250)).max(15),
   changeSummary: z.array(z.string().max(250)).max(15),
 });

@@ -21,6 +21,9 @@ export type FormValues = {
   needsTransport: boolean;
   familyRoles: string;
   trackVendorPayments: boolean;
+  wantsHampers: boolean;
+  hamperCount: string;
+  hamperNotes: string;
 };
 
 export const EMPTY_FORM: FormValues = {
@@ -41,6 +44,9 @@ export const EMPTY_FORM: FormValues = {
   needsTransport: false,
   familyRoles: "",
   trackVendorPayments: false,
+  wantsHampers: false,
+  hamperCount: "",
+  hamperNotes: "",
 };
 
 const plusDays = (today: string, n: number) => {
@@ -88,7 +94,10 @@ export function exampleWedding(today: string): FormValues {
     needsTransport: true,
     familyRoles: "Bride's uncle Rajesh: transport. Groom's sister Simran: sangeet. Bride's mother: rituals and return gifts.",
     trackVendorPayments: true,
-    preferences: "Return gifts for all guests.",
+    wantsHampers: true,
+    hamperCount: "350",
+    hamperNotes: "Welcome hampers for the 140 out-of-town guests at check-in; return gifts for everyone at the reception. Sweets and dry fruits, eco-friendly packaging.",
+    preferences: "",
   };
 }
 
@@ -120,6 +129,7 @@ export function validate(v: FormValues, today: string): Record<string, string> {
   }
   if (fnBudget > b) e.functions = "Function budgets add up to more than the total budget.";
   if (v.outstationGuests && Number(v.outstationGuests) > g) e.outstationGuests = "Can't exceed total guests.";
+  if (v.wantsHampers && v.hamperCount && (!Number.isInteger(Number(v.hamperCount)) || Number(v.hamperCount) < 0)) e.hamperCount = "Enter a whole number of hampers.";
   return e;
 }
 
@@ -148,5 +158,8 @@ export function toPayload(form: FormValues) {
     needsTransport: form.needsTransport,
     familyRoles: form.familyRoles.trim(),
     trackVendorPayments: form.trackVendorPayments,
+    wantsHampers: form.wantsHampers,
+    hamperCount: form.wantsHampers ? Number(form.hamperCount) || 0 : 0,
+    hamperNotes: form.wantsHampers ? form.hamperNotes.trim() : "",
   };
 }

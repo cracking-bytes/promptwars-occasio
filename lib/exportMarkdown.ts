@@ -28,6 +28,11 @@ export function toMarkdown(r: PlanResult): string {
   L.push("## Checklist");
   for (const k of r.plan.checklist) L.push(`- [ ] ${k.item} — ${k.priority} priority, ${k.owner}, due ${k.dueDate}`);
   L.push("");
+  if ((r.plan.hampers ?? []).length) {
+    L.push("## Hampers & giveaways");
+    for (const h of r.plan.hampers) L.push(`- **${h.name}** for ${h.recipients}: ${h.quantity} × ${m(h.unitCost)} = ${m(h.quantity * h.unitCost)}${h.function ? ` [${h.function}]` : ""}. Contents: ${h.contents.join(", ")}. Handover: ${h.handover}`);
+    L.push("");
+  }
   L.push("## Risks");
   for (const k of r.plan.risks) L.push(`- **${k.risk}** (likelihood ${k.likelihood}, impact ${k.impact}): ${k.mitigation}`);
   L.push("");

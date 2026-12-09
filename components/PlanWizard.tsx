@@ -8,7 +8,7 @@ import { OccasionIcon } from "./OccasionIcon";
 
 const OCCASIONS: ProfileId[] = ["indian_wedding", "wedding", "personal", "educational", "corporate", "religious_cultural", "custom"];
 const STEPS = ["Occasion", "Essentials", "Details", "Review"] as const;
-const STEP_FIELDS: string[][] = [["eventType"], ["eventDate", "guests", "budget", "durationDays", "endTime"], ["functions", "outstationGuests"], []];
+const STEP_FIELDS: string[][] = [["eventType"], ["eventDate", "guests", "budget", "durationDays", "endTime"], ["functions", "outstationGuests", "hamperCount"], []];
 
 const SYMBOL: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
 const fmt = (n: number, cur: string) =>
@@ -76,6 +76,7 @@ export function PlanWizard({ values, onChange, onSubmit, today, serverErrors }: 
     }
     if (!p.fields.includes("functions")) v.functions = [];
     v.trackVendorPayments = p.fields.includes("vendorPayments") && c.includes("wedding");
+    if (!p.fields.includes("hampers")) v.wantsHampers = false;
     onChange(v);
   };
   const loadExample = (w: "college" | "wedding") => {
@@ -376,6 +377,29 @@ export function PlanWizard({ values, onChange, onSubmit, today, serverErrors }: 
               </div>
             )}
 
+            {has("hampers") && (
+              <div className="rounded-2xl border border-workhorse-bright/40 bg-workhorse-soft/50 p-4">
+                <Toggle label="Hampers and giveaways" hint="Welcome hampers, return gifts and favours, planned and budgeted" checked={values.wantsHampers} onChange={(b) => onChange({ ...values, wantsHampers: b, hamperCount: b && !values.hamperCount ? values.guests : values.hamperCount })} />
+                {values.wantsHampers && (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-[10rem_1fr]">
+                    <div>
+                      <label htmlFor={`${id}-hc`} className="mb-1 block text-sm font-bold">
+                        How many in total?
+                      </label>
+                      <input id={`${id}-hc`} type="number" min={0} className={input} placeholder={values.guests || "0"} value={values.hamperCount} onChange={(e) => set("hamperCount", e.target.value)} {...aria("hamperCount")} />
+                      {err("hamperCount")}
+                    </div>
+                    <div>
+                      <label htmlFor={`${id}-hn`} className="mb-1 block text-sm font-bold">
+                        Who are they for, and what feels right?
+                      </label>
+                      <textarea id={`${id}-hn`} rows={2} maxLength={300} className={input} placeholder="e.g. Welcome hampers at hotel check-in, return gifts at the reception, sweets and dry fruits" value={values.hamperNotes} onChange={(e) => set("hamperNotes", e.target.value)} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {has("vendorPayments") && <Toggle label="Track vendor advances and balances" hint="See what's due at booking and what's left to pay" checked={values.trackVendorPayments} onChange={(b) => set("trackVendorPayments", b)} />}
 
             <div>
@@ -424,6 +448,7 @@ export function PlanWizard({ values, onChange, onSubmit, today, serverErrors }: 
                   Number(values.outstationGuests) ? `${values.outstationGuests} need a stay` : "",
                   values.needsTransport ? "transport" : "",
                   values.trackVendorPayments ? "vendor payments" : "",
+                  values.wantsHampers ? `${values.hamperCount || "some"} hampers` : "",
                   values.preferences ? "preferences noted" : "",
                 ]
                   .filter(Boolean)

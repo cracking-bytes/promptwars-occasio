@@ -328,7 +328,7 @@ export function checkRequiredSections(plan: EventPlan): ValidationFinding[] {
       });
   }
   const ids = new Set<string>();
-  for (const it of [...plan.schedule, ...plan.budget.lines, ...plan.checklist, ...plan.risks]) {
+  for (const it of [...plan.schedule, ...plan.budget.lines, ...plan.checklist, ...plan.risks, ...(plan.hampers ?? [])]) {
     if (ids.has(it.id)) {
       out.push({
         code: "DUPLICATE_ID",
@@ -350,7 +350,7 @@ export function checkTaskCoverage(plan: EventPlan, tasks: Task[]): ValidationFin
   const out: ValidationFinding[] = [];
   const known = new Set(tasks.map((t) => t.id));
   const used = new Set<string>();
-  for (const it of [...plan.schedule, ...plan.budget.lines, ...plan.checklist, ...plan.risks]) used.add(it.taskId);
+  for (const it of [...plan.schedule, ...plan.budget.lines, ...plan.checklist, ...plan.risks, ...(plan.hampers ?? [])]) used.add(it.taskId);
   for (const t of tasks) {
     // A budget-allocation task is fulfilled by the budget section itself; a risk task by the risk register.
     if (t.category === "budget" && plan.budget.lines.length > 0) continue;
@@ -465,5 +465,6 @@ export const VALIDATOR_CATALOG: { code: string; what: string; kind: "rule" | "he
   { code: "FUNCTION_*", what: "Each function is scheduled on its day and within its own budget", kind: "rule" },
   { code: "VENUE_DOUBLE_BOOKED", what: "No space is used by two functions at once", kind: "rule" },
   { code: "ADVANCE_INVALID", what: "Vendor advances are between 0 and the line cost", kind: "rule" },
+  { code: "HAMPERS_*", what: "Hampers meet the requested count and their cost is in the budget", kind: "rule" },
   { code: "PROHIBITED_ITEM", what: "No dowry items (illegal in India) in wedding plans", kind: "rule" },
 ];

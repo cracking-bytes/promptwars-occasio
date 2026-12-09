@@ -87,6 +87,7 @@ export function mergeRevision(plan: EventPlan, rev: Revision, revised: string[])
     budget: { lines: [...keep(plan.budget.lines), ...onlyRevised(rev.budgetLines)], contingency: rev.contingency },
     checklist: [...keep(plan.checklist), ...onlyRevised(rev.checklist)].sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
     risks: [...keep(plan.risks), ...onlyRevised(rev.risks)],
+    hampers: [...keep(plan.hampers ?? []), ...onlyRevised(rev.hampers ?? [])],
     assumptions: rev.assumptions.length ? rev.assumptions : plan.assumptions,
   };
   return renumber(merged);
@@ -99,6 +100,7 @@ export function renumber(plan: EventPlan): EventPlan {
     budget: { ...plan.budget, lines: plan.budget.lines.map((x, i) => ({ ...x, id: `B${i + 1}` })) },
     checklist: plan.checklist.map((x, i) => ({ ...x, id: `C${i + 1}` })),
     risks: plan.risks.map((x, i) => ({ ...x, id: `R${i + 1}` })),
+    hampers: (plan.hampers ?? []).map((x, i) => ({ ...x, id: `H${i + 1}` })),
   };
 }
 
@@ -186,7 +188,7 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
     emit({
       type: "log",
       agent: "workhorse",
-      message: `Drafted ${plan.schedule.length} schedule slots, ${plan.budget.lines.length} budget lines (${fmtMoney(tt.total, input.currency)} incl. reserve), ${plan.checklist.length} checklist items, ${plan.risks.length} risks.`,
+      message: `Drafted ${plan.schedule.length} schedule slots, ${plan.budget.lines.length} budget lines (${fmtMoney(tt.total, input.currency)} incl. reserve), ${plan.checklist.length} checklist items, ${plan.risks.length} risks${plan.hampers.length ? `, ${plan.hampers.length} hamper types` : ""}.`,
     });
   }
 
@@ -329,6 +331,10 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
         budget: input.budget,
         today,
         profileJson,
+        keptItems: [
+          ...plan.budget.lines.filter((l) => !revise.includes(l.taskId)).map((l) => `budget: ${l.item} (${l.amount})`),
+          ...(plan.hampers ?? []).filter((h) => !revise.includes(h.taskId)).map((h) => `hamper: ${h.name} × ${h.quantity}`),
+        ],
       }),
       RevisionSchema,
       0.3,

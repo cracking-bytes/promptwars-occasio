@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EventInputSchema, EventPlanSchema, checkInputConsistency } from "@/lib/schemas";
 import { runAllValidators } from "@/lib/validators";
-import { checkFunctions, checkProhibitedItems, checkVenueConflicts, checkVendorPayments } from "@/lib/validators/profile";
+import { checkFunctions, checkHampers, checkProhibitedItems, checkVenueConflicts, checkVendorPayments } from "@/lib/validators/profile";
 import { PROFILES, PROFILE_IDS, guessProfile, profileForPrompt } from "@/lib/profiles";
 import { TODAY, tasks } from "./fixtures";
 
@@ -110,5 +110,29 @@ describe("profile validators", () => {
     p.budget.lines.push({ id: "B9", taskId: "T2", category: "Gifts", item: "Dahej", amount: 1, basis: "", function: "", advance: 0 });
     expect(runAllValidators(p, wedding, tasks, TODAY).map((f) => f.code)).toContain("PROHIBITED_ITEM");
     expect(runAllValidators(p, { ...wedding, category: "corporate", functions: [] }, tasks, TODAY).map((f) => f.code)).not.toContain("PROHIBITED_ITEM");
+  });
+});
+
+describe("hampers & giveaways", () => {
+  const withHampers = { ...wedding, wantsHampers: true, hamperCount: 350 };
+  const hamper = (q: number, c: number) => ({ id: "H1", taskId: "T5", name: "Return gift box", recipients: "All guests", quantity: q, unitCost: c, contents: ["Dry fruits"], function: "Reception", handover: "Reception exit" });
+  it("flags requested hampers that are missing", () => {
+    expect(checkHampers(weddingPlan(), withHampers).map((f) => f.code)).toEqual(["HAMPERS_MISSING"]);
+  });
+  it("flags hampers whose cost isn't in the budget", () => {
+    const p = weddingPlan({ hampers: [hamper(350, 400)] }); // ₹1,40,000 of hampers, no gift line
+    expect(checkHampers(p, withHampers).map((f) => f.code)).toContain("HAMPERS_NOT_BUDGETED");
+  });
+  it("passes when a Hampers & gifts line covers them and the count is met", () => {
+    const p = weddingPlan({ hampers: [hamper(350, 400)] });
+    p.budget.lines.push({ id: "B9", taskId: "T5", category: "Hampers & gifts", item: "Return gift boxes", amount: 140000, basis: "350 × ₹400", function: "Reception", advance: 0 });
+    expect(checkHampers(p, withHampers)).toEqual([]);
+  });
+  it("flags too few hampers and invalid quantities", () => {
+    const p = weddingPlan({ hampers: [hamper(100, 400), { ...hamper(0, 10), id: "H2" }] });
+    p.budget.lines.push({ id: "B9", taskId: "T5", category: "Hampers & gifts", item: "Boxes", amount: 1e6, basis: "", function: "", advance: 0 });
+    const codes = checkHampers(p, withHampers).map((f) => f.code);
+    expect(codes).toContain("HAMPER_COUNT_SHORT");
+    expect(codes).toContain("HAMPER_INVALID");
   });
 });

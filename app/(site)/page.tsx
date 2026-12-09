@@ -71,6 +71,60 @@ export default function Home() {
         </div>
       </section>
 
+      {/* DIFFERENT */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr]">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <p className="font-bold text-critic">Why Occasio</p>
+            <h2 className="display mt-1 text-4xl font-extrabold leading-[1.02] sm:text-5xl">AI planning is easy. Until it&apos;s an Indian wedding.</h2>
+            <p className="mt-4 text-lg text-ink-2">
+              Any chatbot can plan a birthday. A wedding with five functions, three days, 350 guests, 140 of them flying in, families with their own jobs and hampers for everyone breaks generic planners. That&apos;s exactly what Occasio is built for.
+            </p>
+            <Link href="/plan?example=wedding" className="mt-6 inline-block rounded-full bg-ink px-6 py-3 font-bold text-white hover:bg-mastermind">
+              See it plan a 3-day wedding
+            </Link>
+          </div>
+          <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
+            <div className="grid grid-cols-[1fr_1fr] border-b border-line bg-paper text-sm font-bold sm:grid-cols-[1.1fr_1fr_1fr]">
+              <span className="hidden px-5 py-3 text-ink-3 sm:block">What it takes</span>
+              <span className="px-5 py-3 text-ink-3">A generic AI planner</span>
+              <span className="px-5 py-3 text-mastermind">Occasio</span>
+            </div>
+            <ul className="divide-y divide-line">
+              {[
+                ["Multiple functions", "One event, one timeline", "Every function on its own day and time, with changeover between them"],
+                ["Different crowds", "One guest count for everything", "80 at Haldi, 350 at the reception: catering scales per function"],
+                ["Money per function", "One budget total", "A function-wise split, each checked against its own budget by code"],
+                ["Family roles", "\"Someone will handle it\"", "Tasks assigned to the relatives you name"],
+                ["Out-of-town guests", "Forgotten", "Room blocks, rooming list, pickups and shuttles"],
+                ["Hampers and giveaways", "\"Gifts\" as a vague line item", "Welcome hampers and return gifts: who, how many, what's inside, when handed over, and fully budgeted"],
+                ["Vendor payments", "Ignored", "What's due as an advance and what's left to pay, vendor by vendor"],
+                ["Your customs", "Assumes a template wedding", "Follows the traditions you describe, and never plans dowry"],
+                ["Getting the maths right", "Trusts its own arithmetic", "Code recalculates every total, overlap and deadline"],
+              ].map(([k, a, b]) => (
+                <li key={k} className="grid grid-cols-[1fr_1fr] text-[15px] sm:grid-cols-[1.1fr_1fr_1fr]">
+                  <span className="col-span-2 px-5 pt-4 font-bold sm:col-span-1 sm:py-4">{k}</span>
+                  <span className="flex gap-2 px-5 py-3 text-ink-2 sm:py-4">
+                    <span aria-hidden className="font-bold text-critic">✕</span>
+                    <span>
+                      <span className="sr-only">Generic planner: </span>
+                      {a}
+                    </span>
+                  </span>
+                  <span className="flex gap-2 px-5 py-3 sm:py-4">
+                    <span aria-hidden className="font-bold text-validator">✓</span>
+                    <span>
+                      <span className="sr-only">Occasio: </span>
+                      {b}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* OCCASIONS */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -133,12 +187,13 @@ export default function Home() {
       {/* WHAT YOU GET */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 className="display text-3xl font-extrabold sm:text-4xl">Everything you need to run the day</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {[
             { t: "Budget", q: "Can I afford this?", d: "Itemised estimates with their reasoning, a contingency reserve, a function-wise split and vendor advances." },
             { t: "Schedule", q: "What happens when?", d: "A day-by-day timeline with real dates, setup and changeover time, and no clashes." },
             { t: "Checklist", q: "What do I prepare?", d: "Tasks with owners, priorities and due dates counted back from your event. Tick them off as you go." },
             { t: "Risks", q: "What could go wrong?", d: "Event-specific risks with a plan B, plus every assumption we made, out in the open." },
+            { t: "Hampers", q: "Who gets what?", d: "Welcome hampers, return gifts and favours: recipients, quantities, contents and handover, all inside your budget." },
           ].map((f) => (
             <div key={f.t} className="rounded-3xl bg-white p-6 ring-1 ring-line">
               <p className="display text-2xl font-bold">{f.t}</p>
@@ -170,6 +225,7 @@ export default function Home() {
                 ["Multi-day timeline", "Real dates, changeover time, no venue double-booked"],
                 ["Family responsibilities", "Tasks assigned to the people you name"],
                 ["Stay and transport", "Room blocks, pickups and shuttles for outstation guests"],
+                ["Hampers and giveaways", "Welcome hampers and return gifts, counted, filled and budgeted"],
                 ["Vendor payments", "What's due at booking, what's left to pay"],
                 ["Your traditions first", "We follow what you describe and never plan dowry"],
               ].map(([t, d]) => (

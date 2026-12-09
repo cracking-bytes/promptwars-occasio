@@ -149,80 +149,106 @@ function Skyline() {
 }
 
 export function Footer() {
+  const col = "display mb-4 text-sm font-bold text-white";
+  const link = "text-[15px] text-white/65 transition-colors hover:text-white";
   return (
     <footer className="no-print mt-20 text-white/85">
       <Skyline />
       <div style={{ background: NIGHT }}>
-        <div className="mx-auto grid max-w-7xl gap-10 px-6 pb-8 pt-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="rounded-xl bg-white p-1">
-                <LogoMark size={34} animate={false} />
-              </span>
-              <span>
-                <span className="display block text-2xl font-extrabold text-white">Occasio</span>
-                <span className="block text-sm text-white/65">Every occasion. Every detail.</span>
-              </span>
+        <div className="mx-auto max-w-7xl px-6">
+          {/* CTA band */}
+          <div className="flex flex-col items-start justify-between gap-5 border-b border-white/10 py-10 sm:flex-row sm:items-center">
+            <div>
+              <p className="display text-3xl font-extrabold text-white sm:text-4xl">Got an occasion coming up?</p>
+              <p className="mt-1 text-white/65">From a 30-guest birthday to a 3-day wedding. Plan it in about a minute.</p>
             </div>
-            <p className="mt-4 max-w-sm text-[15px] text-white/70">
-              Three AI agents plan, build and audit your event, and code checks every number before you see it.
-            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/plan" className="rounded-full bg-white px-6 py-3 font-bold text-ink transition-colors hover:bg-workhorse-soft">
+                Start planning
+              </Link>
+              <Link href="/plan?example=wedding" className="rounded-full px-5 py-3 font-bold text-white ring-1 ring-white/25 transition-colors hover:bg-white/10">
+                Try the wedding example
+              </Link>
+            </div>
           </div>
 
-          <div>
-            <h2 className="display mb-3 font-bold text-white">Plans for</h2>
-            <ul className="space-y-1.5 text-[15px]">
-              {PROFILE_IDS.filter((p) => p !== "custom").map((p) => (
-                <li key={p}>
-                  <Link href={`/plan?occasion=${p}`} className="text-white/70 underline-offset-4 hover:text-white hover:underline">
-                    {PROFILES[p].label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* columns */}
+          <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="grid size-11 place-items-center rounded-xl bg-white">
+                  <LogoMark size={32} animate={false} />
+                </span>
+                <span>
+                  <span className="display block text-2xl font-extrabold leading-none text-white">Occasio</span>
+                  <span className="mt-1 block text-sm text-white/55">Every occasion. Every detail.</span>
+                </span>
+              </div>
+              <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">
+                Three AI planners build, challenge and fix your event plan, and code checks every number before you see it.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2 text-xs">
+                {["Powered by Gemini", "Runs on Google Cloud", "No sign-up"].map((b) => (
+                  <span key={b} className="rounded-full px-3 py-1 text-white/70 ring-1 ring-white/15">
+                    {b}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <nav aria-label="Product">
+              <h2 className={col}>Product</h2>
+              <ul className="space-y-2.5">
+                {[
+                  ["Start planning", "/plan"],
+                  ["Occasions", "/occasions"],
+                  ["How it works", "/how-it-works"],
+                  ["Judge view", "/plan?view=judge"],
+                ].map(([t, h]) => (
+                  <li key={t}>
+                    <Link href={h} className={link}>
+                      {t}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="Plans for">
+              <h2 className={col}>Plans for</h2>
+              <ul className="space-y-2.5">
+                {PROFILE_IDS.filter((p) => p !== "custom").map((p) => (
+                  <li key={p}>
+                    <Link href={`/plan?occasion=${p}`} className={link}>
+                      {PROFILES[p].label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="Open source">
+              <h2 className={col}>Open source</h2>
+              <ul className="space-y-2.5">
+                {[
+                  ["Source code", REPO],
+                  ["Agent prompts", `${REPO}/blob/main/PROMPTS.md`],
+                  ["Architecture", `${REPO}/blob/main/ARCHITECTURE.md`],
+                  ["Test results", `${REPO}/blob/main/TEST_CASES.md`],
+                ].map(([t, h]) => (
+                  <li key={t}>
+                    <a href={h} target="_blank" rel="noreferrer" className={link}>
+                      {t}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
 
-          <div>
-            <h2 className="display mb-3 font-bold text-white">Product</h2>
-            <ul className="space-y-1.5 text-[15px]">
-              {[
-                ["Start planning", "/plan"],
-                ["Occasions", "/occasions"],
-                ["How it works", "/how-it-works"],
-                ["Behind the scenes (Judge view)", "/plan?view=judge"],
-              ].map(([t, h]) => (
-                <li key={t}>
-                  <Link href={h} className="text-white/70 underline-offset-4 hover:text-white hover:underline">
-                    {t}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="display mb-3 font-bold text-white">Open source</h2>
-            <ul className="space-y-1.5 text-[15px]">
-              {[
-                ["Source code", REPO],
-                ["Agent prompts", `${REPO}/blob/main/PROMPTS.md`],
-                ["Architecture", `${REPO}/blob/main/ARCHITECTURE.md`],
-                ["Build log", `${REPO}/blob/main/BUILD_LOG.md`],
-                ["Test results", `${REPO}/blob/main/TEST_CASES.md`],
-              ].map(([t, h]) => (
-                <li key={t}>
-                  <a href={h} target="_blank" rel="noreferrer" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
-                    {t}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-5 text-sm text-white/55 sm:flex-row">
-            <span>© 2026 Occasio. Powered by Gemini, hosted on Google Cloud Run.</span>
-            <span>Costs are AI estimates, not quotes. Nothing you enter is stored.</span>
+          <div className="flex flex-col gap-2 border-t border-white/10 py-6 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
+            <span>© 2026 Occasio</span>
+            <span>Costs are planning estimates, not quotes. Plans stay in your browser.</span>
           </div>
         </div>
       </div>

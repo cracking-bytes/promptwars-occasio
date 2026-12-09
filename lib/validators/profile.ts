@@ -132,6 +132,73 @@ export function checkProhibitedItems(plan: EventPlan): ValidationFinding[] {
   return out;
 }
 
+const GIFT_LINE = /hamper|gift|favou?r|giveaway|souvenir|return/i;
+
+/**
+ * Hampers & giveaways: every hamper is valid, the requested count is met, and the hampers' total cost
+ * (quantity × unit cost) is actually covered by gift/hamper budget lines — so gifts can't silently sit outside the budget.
+ */
+export function checkHampers(plan: EventPlan, input: EventInput): ValidationFinding[] {
+  const out: ValidationFinding[] = [];
+  const hampers = plan.hampers ?? [];
+  if (input.wantsHampers && hampers.length === 0) {
+    out.push({
+      code: "HAMPERS_MISSING",
+      severity: "major",
+      taskId: "",
+      message: "You asked for hampers and giveaways, but the plan has none.",
+      evidence: "plan.hampers is empty",
+      suggestedFix: "Add hamper entries with recipients, quantity, contents, unit cost and handover time.",
+      kind: "rule",
+    });
+    return out;
+  }
+  let total = 0;
+  for (const h of hampers) {
+    if (!Number.isInteger(h.quantity) || h.quantity < 1 || !Number.isFinite(h.unitCost) || h.unitCost < 0) {
+      out.push({
+        code: "HAMPER_INVALID",
+        severity: "major",
+        taskId: h.taskId,
+        message: `"${h.name}" has an invalid quantity or unit cost.`,
+        evidence: `quantity ${h.quantity}, unit cost ${h.unitCost}`,
+        suggestedFix: "Use a whole quantity of at least 1 and a non-negative unit cost.",
+        kind: "rule",
+      });
+      continue;
+    }
+    total += h.quantity * h.unitCost;
+  }
+  const qty = hampers.reduce((n, h) => n + (Number.isInteger(h.quantity) && h.quantity > 0 ? h.quantity : 0), 0);
+  if (input.hamperCount > 0 && qty < input.hamperCount) {
+    out.push({
+      code: "HAMPER_COUNT_SHORT",
+      severity: "major",
+      taskId: hampers[0]?.taskId ?? "",
+      message: `The plan has ${qty} hampers, but you asked for ${input.hamperCount}.`,
+      evidence: `sum of quantities ${qty} < ${input.hamperCount}`,
+      suggestedFix: `Plan at least ${input.hamperCount} hampers in total.`,
+      kind: "rule",
+    });
+  }
+  if (hampers.length) {
+    const lines = plan.budget.lines.filter((l) => GIFT_LINE.test(`${l.category} ${l.item}`));
+    const budgeted = lines.reduce((s, l) => s + l.amount, 0);
+    if (total > budgeted * 1.02 + 0.5) {
+      out.push({
+        code: "HAMPERS_NOT_BUDGETED",
+        severity: "major",
+        taskId: hampers[0].taskId,
+        message: `Hampers cost ${fmtMoney(total, input.currency)}, but only ${fmtMoney(budgeted, input.currency)} is budgeted for gifts.`,
+        evidence: `Σ quantity × unit cost = ${fmtMoney(total, input.currency)}; gift/hamper budget lines = ${fmtMoney(budgeted, input.currency)}`,
+        suggestedFix: "Add or increase a 'Hampers & gifts' budget line to cover the hampers, or reduce quantities or contents.",
+        kind: "rule",
+      });
+    }
+  }
+  return out;
+}
+
 export function runProfileValidators(plan: EventPlan, input: EventInput, profileId: ProfileId): ValidationFinding[] {
   const enabled = PROFILES[profileId].validators;
   return [
@@ -139,5 +206,6 @@ export function runProfileValidators(plan: EventPlan, input: EventInput, profile
     ...checkVenueConflicts(plan),
     ...(enabled.includes("vendorPayments") || input.trackVendorPayments ? checkVendorPayments(plan, input) : []),
     ...(enabled.includes("prohibitedItems") ? checkProhibitedItems(plan) : []),
+    ...(enabled.includes("hampers") || input.wantsHampers || (plan.hampers ?? []).length ? checkHampers(plan, input) : []),
   ];
 }

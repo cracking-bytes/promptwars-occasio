@@ -12,6 +12,7 @@ import { PROFILES, PROFILE_IDS, type ProfileId } from "@/lib/profiles";
 import { EMPTY_FORM, exampleCollege, exampleWedding, toPayload, type FormValues } from "@/lib/planForm";
 import { todayIST } from "@/lib/today";
 import { useMode } from "@/lib/useMode";
+import { getPlan, savePlan } from "@/lib/savedPlans";
 
 // Results (with Recharts) is only needed once a plan exists: keep it out of the initial bundle.
 const Results = dynamic(() => import("@/components/Results").then((m) => m.Results), {
@@ -24,9 +25,15 @@ type Phase = "idle" | "running" | "done" | "error";
 export default function PlanPage() {
   return (
     <Suspense>
-      <Planner />
+      <KeyedPlanner />
     </Suspense>
   );
+}
+
+/** Remount the planner whenever the URL changes (New plan, or opening a saved plan from the sidebar). */
+function KeyedPlanner() {
+  const params = useSearchParams();
+  return <Planner key={params.toString()} />;
 }
 
 function Planner() {
@@ -48,6 +55,15 @@ function Planner() {
   useEffect(() => {
     const t = todayIST();
     setToday(t);
+    const saved = params.get("id") ? getPlan(params.get("id")!) : undefined;
+    if (saved) {
+      setForm(saved.form);
+      setResult(saved.result);
+      setEvents(saved.events);
+      setPhase("done");
+      setEditing(false);
+      return;
+    }
     const ex = params.get("example");
     const occ = params.get("occasion") as ProfileId | null;
     if (ex === "wedding") setForm(exampleWedding(t));
@@ -98,6 +114,7 @@ function Planner() {
       const dec = new TextDecoder();
       let buf = "";
       let finished = false;
+      const collected: OrchestrationEvent[] = [];
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -108,9 +125,12 @@ function Planner() {
           buf = buf.slice(nl + 1);
           if (!line) continue;
           const ev = JSON.parse(line) as OrchestrationEvent;
+          collected.push(ev);
           setEvents((p) => [...p, ev]);
           if (ev.type === "result") {
             setResult(ev.result);
+            const all = [...collected, ev];
+            savePlan({ title: form.eventType.trim() || PROFILES[form.category].label, form, result: ev.result, events: all.filter((x) => x.type !== "result") });
             setPhase("done");
             finished = true;
           } else if (ev.type === "error") {
@@ -144,7 +164,7 @@ function Planner() {
   const showWizard = phase === "idle" || editing;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
       {showWizard ? (
         <div className="mx-auto max-w-3xl space-y-6">
           <div className="text-center">

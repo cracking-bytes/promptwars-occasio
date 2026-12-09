@@ -42,6 +42,7 @@ function revisionFrom(plan: EventPlan, changes: string[] = ["fixed"]): Revision 
     contingency: plan.budget.contingency,
     checklist: plan.checklist,
     risks: plan.risks,
+    hampers: plan.hampers,
     assumptions: plan.assumptions,
     changeSummary: changes,
   };
@@ -78,6 +79,8 @@ describe("orchestration", () => {
     // revision prompt carries the issue and locked totals
     expect(calls[3].user).toContain("over by");
     expect(calls[3].user).toContain("<tasks_to_revise>");
+    // items of non-revised tasks are listed so the revision can't duplicate them
+    expect(calls[3].user).toMatch(/<kept_items>[\s\S]*Auditorium & AV[\s\S]*<\/kept_items>/);
   });
 
   it("conflicting schedule is detected by code and sent for revision", async () => {

@@ -10,7 +10,7 @@ export const PROFILE_IDS = ["indian_wedding", "wedding", "personal", "religious_
 export type ProfileId = (typeof PROFILE_IDS)[number];
 
 /** Optional input groups the form can reveal for a profile. */
-export type ProfileField = "functions" | "traditions" | "accommodation" | "family" | "vendorPayments";
+export type ProfileField = "functions" | "traditions" | "accommodation" | "family" | "vendorPayments" | "hampers";
 
 export type FunctionPreset = { name: string; day: number; share: number };
 
@@ -29,7 +29,7 @@ export type EventProfile = {
   /** Guardrails specific to this category (ethics, sensitivity). */
   guardrails: string[];
   /** Ids of extra deterministic validators enabled for this profile (see lib/validators). */
-  validators: ("functions" | "vendorPayments" | "prohibitedItems")[];
+  validators: ("functions" | "vendorPayments" | "prohibitedItems" | "hampers")[];
 };
 
 const COMMON_GUARDRAILS = [
@@ -42,7 +42,7 @@ export const PROFILES: Record<ProfileId, EventProfile> = {
     label: "Indian wedding",
     short: "Multi-day functions, family roles, guest stay and travel, vendor advances",
     examples: "Wedding with Haldi, Mehendi, Sangeet, ceremony, reception — or your own set of functions",
-    fields: ["traditions", "functions", "accommodation", "family", "vendorPayments"],
+    fields: ["traditions", "functions", "accommodation", "family", "vendorPayments", "hampers"],
     functionPresets: [
       { name: "Mehendi", day: 1, share: 0.1 },
       { name: "Haldi", day: 2, share: 0.06 },
@@ -58,11 +58,13 @@ export const PROFILES: Record<ProfileId, EventProfile> = {
       "Assign responsibilities to family roles the organiser names (e.g. 'Bride's uncle — transport'); otherwise use neutral roles like 'Hospitality lead'.",
       "Track vendor payments: each major vendor line has an advance due at booking and a balance due before/at the event.",
       "Gifts are voluntary: plan return gifts/favours for guests if wanted; shagun/gift registers are optional bookkeeping, never income the plan relies on.",
+      "Hampers and giveaways are a planning workstream of their own: welcome hampers for out-of-town guests at check-in, return gifts or favours per function, and any family gift trays the organiser mentions. Each needs a recipient list, quantity, contents, unit cost, packing/labelling, a delivery owner and a handover moment.",
     ],
     contextualKnowledge: [
       "Functions often run back-to-back; leave changeover time (decor reset, outfit change, guest movement) of at least 60–90 minutes between functions in the same venue.",
       "Vendors commonly ask for an advance (often 20–50%) at booking; balances are usually due on or before the event day.",
       "Catering is typically the largest cost; decor, venue and photography/videography follow.",
+      "Hampers are usually ordered 3–4 weeks ahead; packing and labelling for hundreds of guests needs a volunteer team and a day before handover.",
       "Guest counts for close-family functions (e.g. Haldi) are often much smaller than for the reception.",
       "Practices vary widely across regions and families; follow the traditions text supplied by the organiser and keep anything else generic.",
     ],
@@ -73,6 +75,7 @@ export const PROFILES: Record<ProfileId, EventProfile> = {
       "Finalise rooming list and transport schedule for outstation guests.",
       "Pay vendor advances; schedule balance payments; keep receipts.",
       "Hand over a day-wise responsibility sheet to family members.",
+      "Finalise hamper recipient lists, order contents, pack and label, and assign who hands them over.",
     ],
     riskConsiderations: [
       "Function overruns causing delays for the next function.",
@@ -86,14 +89,14 @@ export const PROFILES: Record<ProfileId, EventProfile> = {
       "Never plan, budget, list or normalise dowry or any demanded payment/gift from either family. Dowry is illegal in India (Dowry Prohibition Act, 1961). If the organiser's text mentions it, exclude it and add an assumption noting it was excluded.",
       "Do not assign roles by gender stereotype; use the roles the organiser names.",
     ],
-    validators: ["functions", "vendorPayments", "prohibitedItems"],
+    validators: ["functions", "vendorPayments", "prohibitedItems", "hampers"],
   },
   wedding: {
     id: "wedding",
     label: "Wedding (other)",
     short: "Ceremony and reception, any tradition",
     examples: "Church wedding, civil ceremony, destination wedding",
-    fields: ["traditions", "functions", "accommodation", "vendorPayments"],
+    fields: ["traditions", "functions", "accommodation", "vendorPayments", "hampers"],
     functionPresets: [
       { name: "Ceremony", day: 1, share: 0.35 },
       { name: "Reception", day: 1, share: 0.65 },
@@ -106,14 +109,14 @@ export const PROFILES: Record<ProfileId, EventProfile> = {
     checklistRequirements: ["Book officiant/registrar", "Marriage paperwork if applicable", "Seating plan", "Vendor contracts and advances"],
     riskConsiderations: ["Weather for outdoor ceremonies", "Timeline overruns", "Vendor no-shows"],
     guardrails: [...COMMON_GUARDRAILS],
-    validators: ["functions", "vendorPayments", "prohibitedItems"],
+    validators: ["functions", "vendorPayments", "prohibitedItems", "hampers"],
   },
   personal: {
     id: "personal",
     label: "Personal celebration",
     short: "Birthdays, anniversaries, baby showers, farewells",
     examples: "8th birthday party, 25th anniversary dinner",
-    fields: [],
+    fields: ["hampers"],
     planningRequirements: [
       "Centre the plan on the guest of honour: a highlight moment (cake, speech, surprise) at a sensible time.",
       "For children's parties: adult supervision ratio, age-appropriate activities, allergy-aware food.",
@@ -122,14 +125,14 @@ export const PROFILES: Record<ProfileId, EventProfile> = {
     checklistRequirements: ["Invitations and RSVPs", "Cake/food order", "Decor and supplies", "Return gifts if wanted"],
     riskConsiderations: ["Food allergies", "Weather if outdoors", "Kids' safety"],
     guardrails: [...COMMON_GUARDRAILS],
-    validators: [],
+    validators: ["hampers"],
   },
   religious_cultural: {
     id: "religious_cultural",
     label: "Religious or cultural",
     short: "Festivals, pujas, community celebrations",
     examples: "Ganesh utsav pandal, Eid community iftar, Christmas carol night",
-    fields: ["traditions", "functions"],
+    fields: ["traditions", "functions", "hampers"],
     planningRequirements: [
       "Follow the organiser's described rituals and timings exactly; do not add or assume practices.",
       "Plan crowd flow, community volunteers and any required local permissions for public gatherings.",
@@ -138,14 +141,14 @@ export const PROFILES: Record<ProfileId, EventProfile> = {
     checklistRequirements: ["Permissions if public", "Ritual items as described by organiser", "Volunteer roster", "Prasad/food safety"],
     riskConsiderations: ["Crowd management", "Fire safety around lamps/diyas", "Noise rules"],
     guardrails: [...COMMON_GUARDRAILS, "Be respectful and neutral; never compare or rank religions or traditions."],
-    validators: ["functions"],
+    validators: ["functions", "hampers"],
   },
   corporate: {
     id: "corporate",
     label: "Corporate",
     short: "Offsites, conferences, launches, team days",
     examples: "Annual offsite, product launch, client meetup",
-    fields: ["vendorPayments"],
+    fields: ["vendorPayments", "hampers"],
     planningRequirements: [
       "Define agenda sessions with owners, AV needs and buffer time.",
       "Separate fixed costs (venue, AV) from per-head costs (catering, kits).",
@@ -154,7 +157,7 @@ export const PROFILES: Record<ProfileId, EventProfile> = {
     checklistRequirements: ["Agenda sign-off", "AV test", "Attendee communications", "Invoice/PO approvals"],
     riskConsiderations: ["AV failure", "Speaker cancellation", "Low attendance"],
     guardrails: [...COMMON_GUARDRAILS],
-    validators: ["vendorPayments"],
+    validators: ["vendorPayments", "hampers"],
   },
   educational: {
     id: "educational",
