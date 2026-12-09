@@ -1,4 +1,4 @@
-import { CURRENCIES } from "./schemas";
+import { CURRENCIES, EventInputSchema, checkInputConsistency } from "./schemas";
 import type { ProfileId } from "./profiles";
 
 export type FnRow = { name: string; day: string; guests: string; budget: string };
@@ -102,35 +102,53 @@ export function exampleWedding(today: string): FormValues {
 }
 
 
+/** Friendly wording for schema failures, per field (the rules themselves live in lib/schemas.ts). */
+const FRIENDLY: Record<string, string> = {
+  eventType: "Tell us what kind of event it is.",
+  eventDate: "Pick a date.",
+  budget: "Enter a budget greater than 0.",
+  guests: "Enter a whole number of guests (1 or more).",
+  durationDays: "Duration must be 1–7 days.",
+  startTime: "Use a valid start time.",
+  endTime: "Use a valid end time.",
+  outstationGuests: "Enter a whole number of out-of-town guests.",
+  hamperCount: "Enter a whole number of hampers.",
+};
+
+/** Map a cross-field consistency message to the form field it belongs to. */
+function fieldFor(message: string): string {
+  if (/function/i.test(message)) return "functions";
+  if (/end time/i.test(message)) return "endTime";
+  if (/out-of-town/i.test(message)) return "outstationGuests";
+  return "eventDate";
+}
+
+/**
+ * Client-side validation runs the SAME schema and cross-field rules as the API (single source of truth),
+ * so the form can never accept something the server would reject.
+ */
 export function validate(v: FormValues, today: string): Record<string, string> {
-  const e: Record<string, string> = {};
-  if (v.eventType.trim().length < 2) e.eventType = "Tell us what kind of event it is.";
-  if (!v.eventDate) e.eventDate = "Pick a date.";
-  else if (v.eventDate < today) e.eventDate = "Pick today or a future date.";
-  const b = Number(v.budget);
-  if (!v.budget || !Number.isFinite(b) || b <= 0) e.budget = "Enter a budget greater than 0.";
-  else if (b > 1e9) e.budget = "That budget is too large for this planner.";
-  const g = Number(v.guests);
-  if (!v.guests || !Number.isInteger(g) || g < 1) e.guests = "Enter a whole number of guests (1 or more).";
-  else if (g > 100000) e.guests = "Up to 100,000 guests are supported.";
-  const d = Number(v.durationDays);
-  if (!Number.isInteger(d) || d < 1 || d > 7) e.durationDays = "Duration must be 1–7 days.";
-  if (v.endTime <= v.startTime) e.endTime = "End time must be after start time.";
-  const names = new Set<string>();
-  let fnBudget = 0;
-  for (const f of v.functions) {
-    const fd = Number(f.day);
-    if (!f.name.trim()) e.functions = "Give every function a name, or remove empty rows.";
-    else if (names.has(f.name.trim().toLowerCase())) e.functions = `"${f.name}" is listed twice.`;
-    else if (!Number.isInteger(fd) || fd < 1 || fd > d) e.functions = `"${f.name}" must be on a day between 1 and ${d}.`;
-    else if (f.guests && Number(f.guests) > g) e.functions = `"${f.name}" can't have more guests than the total.`;
-    names.add(f.name.trim().toLowerCase());
-    fnBudget += Number(f.budget) || 0;
+  const errors: Record<string, string> = {};
+  const parsed = EventInputSchema.safeParse(toPayload(v));
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const field = String(issue.path[0] ?? "eventType");
+      if (errors[field]) continue;
+      if (field === "functions") {
+        const sub = String(issue.path[2] ?? "");
+        errors.functions =
+          sub === "name" ? "Give every function a name, or remove empty rows." : sub === "day" ? `Each function needs a day between 1 and ${Number(v.durationDays) || 1}.` : "Check the function rows: guests must be 1 or more.";
+      } else {
+        errors[field] = FRIENDLY[field] ?? issue.message;
+      }
+    }
+    return errors;
   }
-  if (fnBudget > b) e.functions = "Function budgets add up to more than the total budget.";
-  if (v.outstationGuests && Number(v.outstationGuests) > g) e.outstationGuests = "Can't exceed total guests.";
-  if (v.wantsHampers && v.hamperCount && (!Number.isInteger(Number(v.hamperCount)) || Number(v.hamperCount) < 0)) e.hamperCount = "Enter a whole number of hampers.";
-  return e;
+  for (const message of checkInputConsistency(parsed.data, today)) {
+    const field = fieldFor(message);
+    errors[field] ??= message;
+  }
+  return errors;
 }
 
 /** Convert form strings into the API payload. */
