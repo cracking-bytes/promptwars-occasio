@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { EventForm, EMPTY_FORM, exampleForm, type FormValues } from "@/components/EventForm";
+import { EventForm, EMPTY_FORM, exampleCollege, exampleWedding, type FormValues } from "@/components/EventForm";
 import { AgentFeed, AGENTS, StageStepper } from "@/components/AgentFeed";
 import { Results } from "@/components/Results";
 import type { OrchestrationEvent, PlanResult } from "@/lib/schemas";
@@ -23,6 +23,19 @@ function validate(v: FormValues, today: string): Record<string, string> {
   const d = Number(v.durationDays);
   if (!Number.isInteger(d) || d < 1 || d > 7) e.durationDays = "Duration must be 1–7 days.";
   if (v.endTime <= v.startTime) e.endTime = "End time must be after start time.";
+  const names = new Set<string>();
+  let fnBudget = 0;
+  for (const f of v.functions) {
+    const fd = Number(f.day);
+    if (!f.name.trim()) e.functions = "Give every function a name, or remove empty rows.";
+    else if (names.has(f.name.trim().toLowerCase())) e.functions = `"${f.name}" is listed twice.`;
+    else if (!Number.isInteger(fd) || fd < 1 || fd > d) e.functions = `"${f.name}" must be on a day between 1 and ${d}.`;
+    else if (f.guests && Number(f.guests) > g) e.functions = `"${f.name}" can't have more guests than the total.`;
+    names.add(f.name.trim().toLowerCase());
+    fnBudget += Number(f.budget) || 0;
+  }
+  if (fnBudget > b) e.functions = "Function budgets add up to more than the total budget.";
+  if (v.outstationGuests && Number(v.outstationGuests) > g) e.outstationGuests = "Can't exceed total guests.";
   return e;
 }
 
@@ -70,13 +83,25 @@ export default function Home() {
           startTime: form.startTime,
           endTime: form.endTime,
           preferences: form.preferences.trim(),
+          category: form.category,
+          traditions: form.traditions.trim(),
+          functions: form.functions.map((f) => ({
+            name: f.name.trim(),
+            day: Number(f.day),
+            guests: Number(f.guests) || Number(form.guests),
+            ...(f.budget ? { budget: Number(f.budget) } : {}),
+          })),
+          outstationGuests: Number(form.outstationGuests) || 0,
+          needsTransport: form.needsTransport,
+          familyRoles: form.familyRoles.trim(),
+          trackVendorPayments: form.trackVendorPayments,
         }),
       });
       if (!res.ok || !res.body) {
         const body = await res.json().catch(() => ({}));
         if (res.status === 400 && Array.isArray(body.fields)) {
           const fe: Record<string, string> = {};
-          for (const f of body.fields) fe[f.field] = f.message;
+          for (const f of body.fields) fe[f.field.startsWith("functions") ? "functions" : f.field] = f.message;
           setErrors(fe);
         }
         setRetryable(res.status !== 400);
@@ -136,9 +161,10 @@ export default function Home() {
               <span className="size-5 rounded-full border-2 border-white bg-workhorse-bright" />
               <span className="size-5 rounded-full border-2 border-white bg-critic" />
             </span>
-            <span className="display text-lg font-bold">Agent Trio</span>
+            <span className="display text-lg font-bold">Occasio</span>
+            <span className="hidden text-sm text-ink-3 sm:inline">Every occasion. Every detail.</span>
           </div>
-          <a href="https://github.com/cracking-bytes/agent-trio-event-planner" className="text-sm font-bold text-ink-2 hover:text-ink" target="_blank" rel="noreferrer">
+          <a href="https://github.com/cracking-bytes/promptwars-occasio" className="text-sm font-bold text-ink-2 hover:text-ink" target="_blank" rel="noreferrer">
             How it works (GitHub)
           </a>
         </div>
@@ -150,11 +176,11 @@ export default function Home() {
           <div>
             <h1 className="display text-[2.4rem] font-extrabold leading-[1.02] text-ink sm:text-5xl">Plan an event. Then watch it get argued over.</h1>
             <p className="mt-3 max-w-prose text-[17px] text-ink-2">
-              Three AI agents build your schedule, budget and checklist. One of them exists only to find mistakes, and code double-checks every number before you see it.
+              Three AI agents build your schedule, budget and checklist, adapted to your kind of occasion, from a college fest to a three-day wedding. One agent exists only to find mistakes, and code double-checks every number.
             </p>
           </div>
           <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_1px_0_var(--color-line)] sm:p-5">
-            <EventForm values={form} onChange={setForm} onSubmit={run} onExample={() => { setForm(exampleForm(today)); setErrors({}); }} busy={phase === "running"} errors={errors} today={today} />
+            <EventForm values={form} onChange={setForm} onSubmit={run} onExample={(w) => { setForm(w === "wedding" ? exampleWedding(today) : exampleCollege(today)); setErrors({}); }} busy={phase === "running"} errors={errors} today={today} />
           </div>
         </div>
 
@@ -243,7 +269,13 @@ function Intro() {
           Budget totals, overlapping timings and impossible deadlines are checked by deterministic rules. If a problem survives two rounds of fixes, you&apos;ll see it flagged as unresolved instead of being told everything is fine.
         </p>
       </div>
-      <p className="text-ink-2">Fill in four details on the left, or load the example, and the agents start working. Each step appears here as it happens.</p>
+      <div className="rounded-2xl border border-line bg-white p-4">
+        <p className="font-bold">Planning that adapts to the occasion</p>
+        <p className="mt-1 text-[15px] text-ink-2">
+          Pick a category and Occasio loads a planning profile. An Indian wedding gets function-wise schedules and budgets, family responsibilities, guest stay and travel, ritual preparation and vendor advances. A college fest gets registration, judging and AV. Your own traditions always come first.
+        </p>
+      </div>
+      <p className="text-ink-2">Fill in four details on the left, or load one of the two examples, and the agents start working. Each step appears here as it happens.</p>
     </div>
   );
 }

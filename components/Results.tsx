@@ -6,6 +6,7 @@ import type { Issue, PlanResult } from "@/lib/schemas";
 import { fmtMoney, VALIDATOR_CATALOG } from "@/lib/validators";
 import { toMarkdown } from "@/lib/exportMarkdown";
 import { AGENTS, SeverityTag, SourceTag } from "./AgentFeed";
+import { PROFILES } from "@/lib/profiles";
 
 const PALETTE = ["#3d3bbf", "#d98e04", "#0b7a6f", "#b42335", "#6b4fa0", "#2f6fb0", "#8a6a2f", "#4a4e63", "#c25e8a", "#5a8f29"];
 
@@ -94,8 +95,8 @@ export function Results({ result, onEdit }: { result: PlanResult; onEdit: () => 
         <h2 className="display text-3xl font-bold text-ink">{result.input.eventType}</h2>
         <p className="mt-1 text-ink-2">
           {new Date(result.input.eventDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-          {", "}
-          {result.input.guests} guests{result.input.location ? `, ${result.input.location}` : ""}
+          {result.input.durationDays > 1 ? ` (${result.input.durationDays} days)` : ""}, {result.input.guests} guests{result.input.location ? `, ${result.input.location}` : ""}
+          {result.input.category && <span className="ml-2 rounded-full border border-line bg-white px-2 py-0.5 text-xs font-bold text-ink-2">{PROFILES[result.input.category].label} profile</span>}
         </p>
         <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
           <Metric label="Planned spend" value={m(result.totals.total)} sub={`of ${m(result.input.budget)}`} />
@@ -183,6 +184,9 @@ function BudgetPanel({ r }: { r: PlanResult }) {
   }, [r]);
   const colorFor = (i: number, name: string) => (name === "Contingency reserve" ? "#9aa0b4" : PALETTE[i % PALETTE.length]);
   const pct = Math.min(100, (r.totals.total / r.input.budget) * 100);
+  const advances = r.plan.budget.lines.reduce((t, l) => t + (l.advance || 0), 0);
+  const allocated = r.totals.allocated;
+  const showPay = r.input.trackVendorPayments || advances > 0;
 
   return (
     <div className="space-y-5">
@@ -225,6 +229,8 @@ function BudgetPanel({ r }: { r: PlanResult }) {
         </ul>
       </div>
 
+      <FunctionBudget r={r} />
+
       <div className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full text-sm">
           <caption className="sr-only">Itemised budget</caption>
@@ -232,6 +238,8 @@ function BudgetPanel({ r }: { r: PlanResult }) {
             <tr>
               <th className="px-3 py-2">Item</th>
               <th className="px-3 py-2">How it was estimated</th>
+              {showPay && <th className="px-3 py-2 text-right">Advance</th>}
+              {showPay && <th className="px-3 py-2 text-right">Balance</th>}
               <th className="px-3 py-2 text-right">Estimate</th>
             </tr>
           </thead>
@@ -240,38 +248,120 @@ function BudgetPanel({ r }: { r: PlanResult }) {
               <tr key={l.id} className="border-t border-line align-top">
                 <td className="px-3 py-2">
                   <span className="font-bold">{l.item}</span>
-                  <span className="block text-xs text-ink-3">{l.category}</span>
+                  <span className="block text-xs text-ink-3">
+                    {l.category}
+                    {l.function ? ` · ${l.function}` : ""}
+                  </span>
                 </td>
                 <td className="px-3 py-2 text-ink-2">{l.basis}</td>
+                {showPay && <td className="px-3 py-2 text-right tabular-nums">{m(l.advance)}</td>}
+                {showPay && <td className="px-3 py-2 text-right tabular-nums">{m(l.amount - l.advance)}</td>}
                 <td className="px-3 py-2 text-right tabular-nums font-bold">{m(l.amount)}</td>
               </tr>
             ))}
             <tr className="border-t border-line">
               <td className="px-3 py-2 font-bold">Contingency reserve</td>
               <td className="px-3 py-2 text-ink-2">{((r.totals.contingency / r.input.budget) * 100).toFixed(1)}% of budget, held for surprises</td>
+              {showPay && <td />}
+              {showPay && <td />}
               <td className="px-3 py-2 text-right tabular-nums font-bold">{m(r.totals.contingency)}</td>
             </tr>
             <tr className="border-t-2 border-ink">
               <td className="px-3 py-2 font-bold" colSpan={2}>
                 Total
               </td>
+              {showPay && <td className="px-3 py-2 text-right tabular-nums font-bold">{m(advances)}</td>}
+              {showPay && <td className="px-3 py-2 text-right tabular-nums font-bold">{m(allocated - advances)}</td>}
               <td className="px-3 py-2 text-right tabular-nums font-bold">{m(r.totals.total)}</td>
             </tr>
           </tbody>
         </table>
       </div>
+      {showPay && (
+        <p className="text-sm text-ink-2">
+          <strong>Vendor payments:</strong> {m(advances)} due as advances at booking, {m(allocated - advances)} outstanding until the event. Balance deadlines are in the Checklist.
+        </p>
+      )}
       <p className="text-sm text-ink-3">These figures are AI estimates for planning, not vendor quotations. Get quotes before you commit. The totals above are recalculated by code, not by the model.</p>
     </div>
   );
 }
 
+function dayDate(r: PlanResult, day: number) {
+  const d = new Date(r.input.eventDate + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + day - 1);
+  return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+/** Function-wise budget: planned spend per function vs the organiser's per-function budget. */
+function FunctionBudget({ r }: { r: PlanResult }) {
+  const m = (n: number) => fmtMoney(n, r.input.currency);
+  const fns = r.input.functions;
+  if (!fns.length) return null;
+  const norm = (x: string) => x.toLowerCase().trim();
+  const rows = fns.map((f) => {
+    const spend = r.plan.budget.lines.filter((l) => norm(l.function) === norm(f.name)).reduce((t, l) => t + l.amount, 0);
+    return { ...f, spend };
+  });
+  const shared = r.plan.budget.lines.filter((l) => !fns.some((f) => norm(f.name) === norm(l.function))).reduce((t, l) => t + l.amount, 0);
+  return (
+    <div>
+      <h3 className="display mb-2 text-xl font-bold">By function</h3>
+      <div className="overflow-x-auto rounded-xl border border-line bg-white">
+        <table className="w-full text-sm">
+          <caption className="sr-only">Budget by function</caption>
+          <thead className="bg-paper text-left text-ink-2">
+            <tr>
+              <th className="px-3 py-2">Function</th>
+              <th className="px-3 py-2">When</th>
+              <th className="px-3 py-2 text-right">Guests</th>
+              <th className="px-3 py-2 text-right">Planned</th>
+              <th className="px-3 py-2 text-right">Your budget</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((f) => {
+              const over = f.budget !== undefined && f.budget > 0 && f.spend > f.budget + 0.5;
+              return (
+                <tr key={f.name} className="border-t border-line">
+                  <td className="px-3 py-2 font-bold">{f.name}</td>
+                  <td className="px-3 py-2 text-ink-2">
+                    Day {f.day}, {dayDate(r, f.day)}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">{f.guests}</td>
+                  <td className={`px-3 py-2 text-right tabular-nums font-bold ${over ? "text-critic" : ""}`}>
+                    {m(f.spend)}
+                    {over && <span className="block text-xs">over budget</span>}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums text-ink-2">{f.budget ? m(f.budget) : "not set"}</td>
+                </tr>
+              );
+            })}
+            <tr className="border-t border-line">
+              <td className="px-3 py-2 font-bold" colSpan={3}>
+                Shared across functions <span className="font-normal text-ink-3">(stay, travel, photography…)</span>
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums font-bold">{m(shared)}</td>
+              <td />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function SchedulePanel({ r }: { r: PlanResult }) {
-  const days = [...new Set(r.plan.schedule.map((s) => s.day))].sort();
+  const days = [...new Set(r.plan.schedule.map((s) => s.day))].sort((a, b) => a - b);
   return (
     <div className="space-y-6">
       {days.map((d) => (
         <div key={d}>
-          {days.length > 1 && <h3 className="display mb-2 text-xl font-bold">Day {d}</h3>}
+          {days.length > 1 && (
+            <h3 className="display mb-2 text-xl font-bold">
+              Day {d} <span className="text-base font-normal text-ink-2">{dayDate(r, d)}</span>
+            </h3>
+          )}
           <ol className="relative border-l-2 border-line pl-5">
             {r.plan.schedule
               .filter((s) => s.day === d)
@@ -283,6 +373,7 @@ function SchedulePanel({ r }: { r: PlanResult }) {
                       {s.start}–{s.end}
                     </span>
                     <span className="font-bold">{s.title}</span>
+                    {s.function && <span className="rounded bg-workhorse-soft px-1.5 py-0.5 text-xs font-bold text-workhorse">{s.function}</span>}
                     {s.exclusive ? <span className="text-xs text-ink-2">whole audience</span> : <span className="text-xs text-ink-3">parallel track</span>}
                   </div>
                   <p className="pl-0 text-sm text-ink-2 sm:pl-31">
@@ -299,7 +390,7 @@ function SchedulePanel({ r }: { r: PlanResult }) {
 }
 
 function ChecklistPanel({ r }: { r: PlanResult }) {
-  const storageKey = `trio-check-${r.input.eventType}-${r.input.eventDate}-${r.plan.checklist.length}`;
+  const storageKey = `occasio-check-${r.input.eventType}-${r.input.eventDate}-${r.plan.checklist.length}`;
   const [done, setDone] = useState<Record<string, boolean>>({});
   useEffect(() => {
     try {
