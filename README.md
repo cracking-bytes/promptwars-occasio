@@ -142,7 +142,7 @@ flowchart LR
     UI[Next.js app<br/>Planner wizard · Dashboard · Judge view]
     LS[(localStorage<br/>My plans)]
   end
-  subgraph Cloud Run [Google Cloud Run · asia-south1]
+  subgraph CR [Google Cloud Run · asia-south1]
     API[POST /api/plan<br/>route handler]
     VAL0[Input validation<br/>Zod + cross-field rules<br/>rate limit · size cap]
     ORC[Orchestrator<br/>state machine + issue ledger]
@@ -185,7 +185,7 @@ sequenceDiagram
   participant C as Code checks
   participant D as Devil's Advocate
   U->>API: event details (+ profile inputs)
-  API->>M: <event_profile> + <user_data>
+  API->>M: event profile + user data
   M-->>API: TaskPlan (tasks + dependsOn)
   API->>W: tasks + profile + user data
   W-->>API: EventPlan
@@ -195,7 +195,7 @@ sequenceDiagram
     API->>D: plan + findings + previous issues
     D-->>API: issues + compromises
     alt critical/major issues open
-      API->>W: revise flagged + dependent tasks only (<kept_items>, <locked_totals>)
+      API->>W: revise flagged + dependent tasks only (kept items, locked totals)
       W-->>API: Revision → merged, ids renumbered
     else nothing blocking
       API-->>U: stop early
