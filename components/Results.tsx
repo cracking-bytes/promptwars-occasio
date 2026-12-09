@@ -8,7 +8,7 @@ import { toMarkdown } from "@/lib/exportMarkdown";
 import { AGENTS, SeverityTag, SourceTag } from "./AgentFeed";
 import { PROFILES } from "@/lib/profiles";
 
-const PALETTE = ["#3d3bbf", "#d98e04", "#0b7a6f", "#b42335", "#6b4fa0", "#2f6fb0", "#8a6a2f", "#4a4e63", "#c25e8a", "#5a8f29"];
+const PALETTE = ["#5b9dff", "#ffb400", "#4fd6c6", "#ff7a8a", "#b18cff", "#7fd47a", "#ff9f5a", "#9aa7c7", "#e879b9", "#3fa9f5"];
 
 const STATUS = {
   validated: { label: "Validated", icon: "✓", cls: "border-validator text-validator", bg: "bg-validator-soft" },
@@ -204,7 +204,7 @@ function BudgetPanel({ r }: { r: PlanResult }) {
     if (r.totals.contingency > 0) rows.push({ name: "Contingency reserve", value: r.totals.contingency });
     return rows;
   }, [r]);
-  const colorFor = (i: number, name: string) => (name === "Contingency reserve" ? "#9aa0b4" : PALETTE[i % PALETTE.length]);
+  const colorFor = (i: number, name: string) => (name === "Contingency reserve" ? "#6b7088" : PALETTE[i % PALETTE.length]);
   const pct = Math.min(100, (r.totals.total / r.input.budget) * 100);
   const advances = r.plan.budget.lines.reduce((t, l) => t + (l.advance || 0), 0);
   const allocated = r.totals.allocated;
@@ -230,12 +230,12 @@ function BudgetPanel({ r }: { r: PlanResult }) {
         <div className="h-56" role="img" aria-label={`Budget split: ${byCat.map((c) => `${c.name} ${m(c.value)}`).join(", ")}`}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie data={byCat} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="95%" paddingAngle={1.5} stroke="#fff" strokeWidth={2} isAnimationActive={false}>
+              <Pie data={byCat} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="95%" paddingAngle={1.5} stroke="var(--color-white)" strokeWidth={2} isAnimationActive={false}>
                 {byCat.map((c, i) => (
                   <Cell key={c.name} fill={colorFor(i, c.name)} />
                 ))}
               </Pie>
-              <Tooltip formatter={(v) => m(Number(v))} />
+              <Tooltip formatter={(v) => m(Number(v))} contentStyle={{ background: "var(--color-white)", border: "1px solid var(--color-line)", borderRadius: 12, color: "var(--color-ink)" }} itemStyle={{ color: "var(--color-ink)" }} />
             </PieChart>
           </ResponsiveContainer>
         </div>

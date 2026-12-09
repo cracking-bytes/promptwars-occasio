@@ -164,7 +164,8 @@ function Planner() {
   const showWizard = phase === "idle" || editing;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+    <main className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-10rem] -z-0 h-[26rem] w-[52rem] max-w-full -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(91,157,255,.18),transparent)]" />
       {showWizard ? (
         <div className="mx-auto max-w-3xl space-y-6">
           <div className="text-center">
