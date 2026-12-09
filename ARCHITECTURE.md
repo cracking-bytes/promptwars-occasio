@@ -98,3 +98,14 @@ Only the first four fields are required. Bounds: budget is greater than 0 and at
 | `lib/schemas.ts` | Zod schemas and shared types |
 | `components/*` | Form, live agent feed, results dashboard |
 | `tests/*` | 33 unit tests (validators + orchestrator with a mock LLM) |
+
+## Event Intelligence Profiles (added for Occasio)
+- `lib/profiles.ts` is a registry of plain-data profiles (Indian wedding, wedding, personal, religious/cultural, corporate, educational, custom). Each holds planning requirements, contextual knowledge, checklist requirements, risks, guardrails, the optional input groups to show, and the extra validators to enable.
+- The orchestrator resolves the profile (explicit `category` or a guess from the event type) and injects it into all three agents as `<event_profile>`.
+- `lib/validators/profile.ts` adds the category rules: functions on their declared day and within their own budget, venue double-booking, vendor advances, hampers (count + covered by gift budget lines), prohibited items (dowry).
+- Plan items carry `function` tags (schedule, budget) and `advance` (budget). `hampers[]` is a first-class plan section and is merged by task like the other sections.
+
+## App structure
+- `app/(site)`: marketing site (night theme) with a header and painted footer.
+- `app/(app)/plan`: the planner web app, with a sidebar shell, saved plans in localStorage (`lib/savedPlans.ts`) and User/Judge views (`lib/useMode.ts`).
+- Results and charts are lazy-loaded (`next/dynamic`) so the first page load stays light.

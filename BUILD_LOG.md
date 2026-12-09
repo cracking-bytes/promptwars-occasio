@@ -65,3 +65,17 @@ I forwarded an organiser message: Cloud Run is allowed and gives roughly 5 bonus
 
 ## Incidents
 - The API key was briefly pasted into `.env.example`, a tracked template file. The agent moved it to the git-ignored `.env.local` and restored the template **before the first commit**. The key never entered git history.
+
+## Later in the day (summary)
+| Time | Decision / event |
+|---|---|
+| 10:25 | Product renamed **Occasio**; Event Intelligence Profiles added (Indian wedding flagship) with category validators: functions, venue double-booking, vendor advances, dowry (prohibited). Prompts v2.0 |
+| 10:30 | Public repo created; Occasio deployed to Cloud Run |
+| 10:45 | User and Judge views; the judge replays the real backend events of the same run |
+| 11:20 | Product website (Home, Occasions, How it works) and a guided 4-step planner replaced the sidebar form |
+| 11:35 | Hampers & giveaways workstream (schema, prompts v2.1, `HAMPERS_*` rules, Hampers tab). Web-app shell with saved plans |
+| 11:45 | Real wedding run showed revisions duplicating kept items → `<kept_items>` passed to revisions (prompts v2.2) |
+| 12:00 | Night-theme redesign with Motion, a canvas fireworks hero, marquee, scroll reveals, spotlight cards |
+| 12:30 | Official logo kit (by Clueso) integrated; custom lock-on cursor; perf fixes (no per-frame layout reads, no blur over the canvas) |
+| 12:50 | Painted footer, Built by page, humorous error screens; Dockerfile fixed to ship `public/` assets |
+| 13:20 | Planner app moved to the night theme; README with real screenshots and a demo GIF captured from the live app |

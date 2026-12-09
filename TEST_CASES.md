@@ -2,7 +2,9 @@
 
 Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
 
-## 1. Automated tests (`npm test`, Vitest, mocked LLM): **33 / 33 passing**
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **49 / 49 passing**
+
+Files: `tests/validators.test.ts` (21) · `tests/profiles.test.ts` (16: profile registry, input consistency, functions, venue double-booking, vendor advances, dowry, hampers) · `tests/orchestrator.test.ts` (12).
 
 | Area | Test | Expected | Actual |
 |---|---|---|---|
@@ -73,6 +75,13 @@ Notable real corrections: a registration desk added for 400 attendees, a power-l
 | Results: verdict banner, overview metrics, Budget tab (bar, donut, itemised table, contingency, estimate disclaimer) | ✅ |
 | Horizontal overflow at ~1000 px width | ❌ found → fixed (`minmax(0,1fr)` grid tracks) → ✅ |
 | Unresolved issues listed by name in the verdict banner | added after review |
+
+### Prompts v2.0–v2.2, Indian wedding (3 days, 5 functions, 350 guests, ₹25 L)
+| Run | Status | Notes |
+|---|---|---|
+| v2.0 (`2026-12-09_indian-wedding_v2.0-prompts.ndjson`) | Feasible with compromises | 7 category-specific tasks; all 5 functions on the right days; ₹6.69 L of vendor advances; family roles used as checklist owners |
+| v2.1 with hampers (`2026-12-09_indian-wedding-hampers_v2.1-prompts.ndjson`) | Unresolved | Hampers correct (140 welcome + 350 return gifts, covered by budget), but a revision duplicated an accommodation line → led to `<kept_items>` in v2.2 |
+| v2.2 with hampers (browser run) | Feasible with compromises | 490 hampers, ₹2.1 L, covered by the gift budget |
 
 ## Known limitations
 - AI judgements vary from run to run. The same input can end in a different status. Code checks are deterministic.
