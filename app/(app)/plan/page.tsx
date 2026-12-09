@@ -176,7 +176,7 @@ function Planner() {
             <p className="mx-auto mt-2 max-w-xl text-lg text-ink-2">Four quick steps. Then three planners build it, check it and fix it while you watch.</p>
           </div>
           {judge && phase === "idle" && <JudgeGuide onSwitch={() => setMode("user")} />}
-          <PlanWizard values={form} onChange={setForm} onSubmit={run} today={today} serverErrors={serverErrors} />
+          <PlanWizard values={form} onChange={setForm} onSubmit={run} today={today} serverErrors={serverErrors} initialStep={params.get("example") ? 3 : 0} />
           {phase !== "idle" && (
             <p className="text-center">
               <button onClick={() => setEditing(false)} className="font-bold text-mastermind hover:underline">

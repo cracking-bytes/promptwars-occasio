@@ -20,11 +20,13 @@ type Props = {
   onSubmit: () => void;
   today: string;
   serverErrors: Record<string, string>;
+  /** Start on a later step (e.g. Review when an example was loaded from a link). */
+  initialStep?: number;
 };
 
-export function PlanWizard({ values, onChange, onSubmit, today, serverErrors }: Props) {
+export function PlanWizard({ values, onChange, onSubmit, today, serverErrors, initialStep = 0 }: Props) {
   const id = useId();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(initialStep);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const headingRef = useRef<HTMLHeadingElement>(null);
   const profile = PROFILES[values.category];
