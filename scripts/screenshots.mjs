@@ -14,11 +14,11 @@ const W = 1440;
 const H = 900;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const chrome = spawn("chromium", ["--headless=new", "--remote-debugging-port=9333", `--user-data-dir=${mkdtempSync(join(tmpdir(), "occ-"))}`, `--window-size=${W},${H}`, "--hide-scrollbars", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
+const chrome = spawn("chromium", ["--headless=new", "--remote-debugging-port=9335", `--user-data-dir=${mkdtempSync(join(tmpdir(), "occ-"))}`, `--window-size=${W},${H}`, "--hide-scrollbars", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
 let targets = [];
 for (let i = 0; i < 60 && !targets.some((t) => t.type === "page"); i++) {
   await sleep(500);
-  try { targets = await (await fetch("http://127.0.0.1:9333/json")).json(); } catch {}
+  try { targets = await (await fetch("http://127.0.0.1:9335/json")).json(); } catch {}
 }
 const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
@@ -72,14 +72,14 @@ await clickText("button", "3-day Indian wedding");
 await sleep(900);
 await shot("planner-review");
 await frame(); await frame(); await frame();
-await clickText("button", "Edit");
-await js(`const b=[...document.querySelectorAll('button')].filter(e=>e.textContent==='Edit'); b[3]?.click(); return 1`);
+// open the Details step via its own Edit link (the 4th "Edit" on the review screen)
+await js(`const b=[...document.querySelectorAll('button')].filter(e=>e.textContent.trim()==='Edit'); b[3]?.click(); return b.length`);
 await sleep(700);
 await shot("planner-details");
 await frame(); await frame();
-await clickText("button", "Review");
-await sleep(600);
-await clickText("button", "Plan my event");
+await js(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Review')?.click(); return 1`);
+await sleep(700);
+await js(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Plan my event')?.click(); return 1`);
 let done = false;
 for (let i = 0; i < 160 && !done; i++) {
   await sleep(900);
