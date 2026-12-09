@@ -4,6 +4,7 @@ import { GeminiLLM, LLMError } from "@/lib/llm";
 import { runOrchestration } from "@/lib/orchestrator";
 import { clientIp, rateLimit, release, tryAcquire } from "@/lib/ratelimit";
 import { todayIST } from "@/lib/today";
+import { MAX_BODY_BYTES, PLAN_TIME_BUDGET_MS } from "@/lib/config";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -19,7 +20,7 @@ const json = (status: number, body: unknown, headers: Record<string, string> = {
  */
 export async function POST(req: NextRequest) {
   const len = Number(req.headers.get("content-length") ?? 0);
-  if (len > 8_000) return json(413, { error: "Request too large." });
+  if (len > MAX_BODY_BYTES) return json(413, { error: "Request too large." });
 
   let body: unknown;
   try {
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
         }
       };
       try {
-        const result = await runOrchestration(parsed.data, { llm, today, emit: send, timeBudgetMs: 200_000 });
+        const result = await runOrchestration(parsed.data, { llm, today, emit: send, timeBudgetMs: PLAN_TIME_BUDGET_MS });
         send({ type: "result", result, t: result.durationMs });
       } catch (err) {
         const retryable = err instanceof LLMError ? err.retryable : true;

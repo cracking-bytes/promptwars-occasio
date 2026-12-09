@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { lowPowerDevice, useMotionReduced } from "@/lib/motionPref";
 
 /* ---------------- Fireworks (hero backdrop) ---------------- */
 
@@ -17,11 +18,13 @@ type Rocket = { x: number; y: number; vy: number; tx: number; ty: number; c: str
 
 export function Fireworks({ className = "", intensity = 1 }: { className?: string; intensity?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useMotionReduced();
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || reduced) return;
+    if (!canvas || reduced || lowPowerDevice()) return;
+    // phones: half as many launches
+    const rate = intensity * (window.innerWidth < 768 ? 0.5 : 1);
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
     let w = 0;
@@ -74,7 +77,7 @@ export function Fireworks({ className = "", intensity = 1 }: { className?: strin
       nextLaunch -= dt;
       if (nextLaunch <= 0 && rockets.length < 2 && sparks.length < 160) {
         launch();
-        nextLaunch = (1400 + Math.random() * 1600) / intensity;
+        nextLaunch = (1400 + Math.random() * 1600) / rate;
       }
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
@@ -141,7 +144,7 @@ export function Fireworks({ className = "", intensity = 1 }: { className?: strin
 /* ---------------- Reveal on scroll ---------------- */
 
 export function Reveal({ children, delay = 0, y = 24, className = "" }: { children: React.ReactNode; delay?: number; y?: number; className?: string }) {
-  const reduced = useReducedMotion();
+  const reduced = useMotionReduced();
   if (reduced) return <div className={className}>{children}</div>;
   return (
     <motion.div
@@ -159,11 +162,12 @@ export function Reveal({ children, delay = 0, y = 24, className = "" }: { childr
 /* ---------------- Word-by-word headline reveal ---------------- */
 
 export function WordReveal({ text, className = "", delay = 0 }: { text: string; className?: string; delay?: number }) {
-  const reduced = useReducedMotion();
+  const reduced = useMotionReduced();
   const words = text.split(" ");
   if (reduced) return <span className={className}>{text}</span>;
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((w, i) => (
         <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
           <motion.span

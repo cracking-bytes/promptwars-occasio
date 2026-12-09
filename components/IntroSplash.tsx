@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motionReduced } from "@/lib/motionPref";
 
 /**
  * Plays the official animated logo once per session over the night background, then fades into the page.
@@ -15,7 +16,7 @@ export function IntroSplash() {
   useEffect(() => {
     if (decided.current) return;
     decided.current = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (motionReduced()) return;
     try {
       if (sessionStorage.getItem("occasio-intro")) return;
       sessionStorage.setItem("occasio-intro", "1");

@@ -26,7 +26,7 @@ export function StepOccasion(props: StepProps) {
                     role="radio"
                     aria-checked={on}
                     onClick={() => pickOccasion(c)}
-                    className={`group flex flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-all ${on ? "border-ink bg-ink text-white" : "border-line bg-white hover:-translate-y-0.5 hover:border-ink/40"}`}
+                    className={`group flex flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-[transform,border-color,background-color,box-shadow] ${on ? "border-ink bg-ink text-white" : "border-line bg-white hover:-translate-y-0.5 hover:border-ink/40"}`}
                   >
                     <OccasionIcon id={c} size={30} className={on ? "text-workhorse-bright" : "text-mastermind"} />
                     <span className="font-bold leading-tight">{PROFILES[c].label}</span>

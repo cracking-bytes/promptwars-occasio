@@ -182,7 +182,7 @@ export default function Home() {
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {OCCASIONS.map((o) => (
             <li key={o.id}>
-              <Link href={`/plan?occasion=${o.id}`} className="spotlight group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-ink/30">
+              <Link href={`/plan?occasion=${o.id}`} className="spotlight group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-[transform,border-color,background-color,box-shadow] hover:-translate-y-0.5 hover:border-ink/30">
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mastermind-soft text-mastermind transition-colors group-hover:bg-mastermind group-hover:text-white">
                   <OccasionIcon id={o.id} size={26} />
                 </span>

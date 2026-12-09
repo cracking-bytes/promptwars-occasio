@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MotionToggle } from "./MotionToggle";
 import { PROFILES, PROFILE_IDS } from "@/lib/profiles";
 
 /** Footer artwork: "image" = painted campfire photo-art, "painting" = generated SVG landscape. Flip to revert. */
@@ -273,7 +274,10 @@ export function Footer() {
 
         <div className="flex flex-col gap-2 border-t border-white/10 py-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 Occasio. Costs are planning estimates, not quotes.</span>
-          <span>Your plans stay in your browser.</span>
+          <span className="flex items-center gap-3">
+            Your plans stay in your browser.
+            <MotionToggle className="text-white/80" />
+          </span>
         </div>
       </div>
     </footer>

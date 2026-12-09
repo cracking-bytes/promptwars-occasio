@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { motionReduced } from "@/lib/motionPref";
 
 /**
- * Occasio cursor: a dot that follows the pointer exactly, a ring that trails it and snaps around
- * interactive elements ("lock-on"), and a small celebration burst on click.
+ * Occasio cursor companion: the system cursor stays visible (accessibility); a ring trails it and snaps around
+ * interactive elements ("lock-on"), with a small celebration burst on click.
  * Fine pointers only (mouse/trackpad); text fields keep the native caret; bursts respect reduced motion.
  */
 const INTERACTIVE = 'a, button, [role="tab"], [role="radio"], summary, select, .spotlight';
@@ -18,7 +19,7 @@ export function Cursor() {
     // Fine pointers only; respect users who rely on their own high-contrast / forced-colour system cursor.
     if (!window.matchMedia("(pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-contrast: more), (forced-colors: active)").matches) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = motionReduced();
     const d = dot.current;
     const r = ring.current;
     if (!d || !r) return;

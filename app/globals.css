@@ -127,11 +127,9 @@ input, select, textarea { font: inherit; }
 .marquee:hover { animation-play-state: paused; }
 
 /* ---------- Custom cursor (fine pointers only; added by <Cursor/>) ---------- */
-html.has-cursor, html.has-cursor * { cursor: none !important; }
-html.has-cursor input:not([type="checkbox"]):not([type="radio"]),
-html.has-cursor textarea { cursor: text !important; }
+/* the system cursor stays visible; the ring is a companion, not a replacement */
 .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; will-change: transform; }
-.cursor-dot { width: 7px; height: 7px; border-radius: 999px; background: #ffb400; box-shadow: 0 0 10px rgba(255,180,0,.8); transition: opacity .2s, width .2s, height .2s; }
+.cursor-dot { display: none; width: 7px; height: 7px; border-radius: 999px; background: #ffb400; box-shadow: 0 0 10px rgba(255,180,0,.8); transition: opacity .2s, width .2s, height .2s; }
 .cursor-ring { width: 32px; height: 32px; border: 1.5px solid rgba(91,157,255,.8); border-radius: 999px; transition: opacity .2s, border-color .2s, background-color .2s; mix-blend-mode: normal; }
 .cursor-ring[data-state="lock"] { border-color: #ffb400; background: rgba(255,180,0,.07); }
 .cursor-dot[data-state="lock"] { width: 5px; height: 5px; }
@@ -141,3 +139,6 @@ html.has-cursor textarea { cursor: text !important; }
 
 @keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.08) } }
 .breathe { animation: breathe 1.8s ease-in-out infinite; }
+
+/* in-app "Motion: off" switch (html.reduce-motion) mirrors prefers-reduced-motion */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

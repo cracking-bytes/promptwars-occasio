@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Logo } from "./Logo";
+import { MotionToggle } from "./MotionToggle";
 import { OccasionIcon } from "./OccasionIcon";
 import { useMode } from "@/lib/useMode";
 import { listPlans, onPlansChange, removePlan, type SavedPlanMeta } from "@/lib/savedPlans";
@@ -77,7 +78,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="px-5 pb-4 pt-5">
-        <Link href="/" onClick={onNavigate} aria-label="Occasio home">
+        <Link href="/" onClick={onNavigate}>
           <Logo size={34} tagline />
         </Link>
       </div>
@@ -149,6 +150,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             ))}
           </div>
         </div>
+        <MotionToggle className="text-ink-2" />
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {[
             ["Home", "/"],
