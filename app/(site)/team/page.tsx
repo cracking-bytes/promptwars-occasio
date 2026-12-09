@@ -10,6 +10,7 @@ const TEAM = [
     role: "Founder · Product & design",
     kind: "Human",
     initials: "BN",
+    photo: "/team/bhavika.webp",
     tone: "from-[#ffb400] to-[#ff7a8a]",
     did: [
       "Owns the product: what Occasio is, who it's for, and every final call",
@@ -29,6 +30,7 @@ const TEAM = [
     role: "Developer",
     kind: "AI · Anthropic",
     initials: "C",
+    photo: "/team/claude.webp",
     tone: "from-[#5b9dff] to-[#1d4ed8]",
     did: [
       "Wrote the code in Claude Code: the three agents, orchestrator and correction loop",
@@ -43,6 +45,7 @@ const TEAM = [
     role: "Planner",
     kind: "AI · OpenAI",
     initials: "G",
+    photo: "/team/chatgpt.webp",
     tone: "from-[#4fd6c6] to-[#0b7a6f]",
     did: [
       "Shaped the product strategy and the structured build brief",
@@ -56,6 +59,7 @@ const TEAM = [
     role: "Tester",
     kind: "AI",
     initials: "M",
+    photo: "/team/muse.webp",
     tone: "from-[#c084fc] to-[#7c3aed]",
     did: ["Tested Occasio's flows before launch and reported what needed fixing"],
     links: [],
@@ -85,7 +89,10 @@ export default function Team() {
           <Reveal key={m.name} delay={i * 0.08} className={`spotlight rounded-[1.75rem] bg-white p-7 ring-1 ring-line ${i === 0 ? "md:col-span-2" : ""}`}>
             <div className={`flex flex-col gap-6 ${i === 0 ? "md:flex-row md:items-start" : ""}`}>
               <div className="flex items-center gap-4 md:min-w-[18rem]">
-                <span className={`display grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${m.tone} text-xl font-extrabold text-[#0f0d24] shadow-[0_12px_30px_-12px_rgba(0,0,0,.6)]`}>{m.initials}</span>
+                <span className={`relative size-20 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br ${m.tone} p-[2px] shadow-[0_12px_30px_-12px_rgba(0,0,0,.6)]`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={m.photo} alt={`${m.name}`} width={80} height={80} loading="lazy" className="size-full rounded-[14px] object-cover" />
+                </span>
                 <div>
                   <p className="display text-2xl font-extrabold">{m.name}</p>
                   <p className="font-bold text-mastermind">{m.role}</p>
