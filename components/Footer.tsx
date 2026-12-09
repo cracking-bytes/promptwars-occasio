@@ -152,7 +152,7 @@ export function Footer() {
   const col = "display mb-4 text-sm font-bold text-white";
   const link = "text-[15px] text-white/65 transition-colors hover:text-white";
   return (
-    <footer className="no-print mt-20 text-white/85">
+    <footer className="no-print mt-10 text-white/85">
       <Skyline />
       <div style={{ background: NIGHT }}>
         <div className="mx-auto max-w-7xl px-6">

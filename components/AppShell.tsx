@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-paper">
       {/* desktop sidebar */}
-      <aside className="no-print sticky top-0 hidden h-screen w-72 shrink-0 border-r border-line bg-white lg:block">
+      <aside className="theme-night no-print sticky top-0 hidden h-screen w-72 shrink-0 border-r border-line bg-white lg:block">
         <Suspense>
           <Sidebar />
         </Suspense>
@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button className="absolute inset-0 bg-ink/40" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-80 max-w-[85vw] bg-white shadow-2xl">
+          <aside className="theme-night absolute inset-y-0 left-0 w-80 max-w-[85vw] bg-white shadow-2xl">
             <Suspense>
               <Sidebar onNavigate={() => setOpen(false)} />
             </Suspense>

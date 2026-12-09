@@ -22,7 +22,7 @@ export default function Occasions() {
           const p = PROFILES[id];
           const flagship = id === "indian_wedding";
           return (
-            <article key={id} className={`grid gap-6 rounded-3xl p-6 sm:p-8 lg:grid-cols-[1fr_1.4fr] ${flagship ? "bg-[#1d1a3f] text-white" : "bg-white ring-1 ring-line"}`}>
+            <article key={id} className={`grid gap-6 rounded-3xl p-6 sm:p-8 lg:grid-cols-[1fr_1.4fr] ${flagship ? "theme-day bg-[linear-gradient(135deg,#231d52,#1a1738_60%,#2a1630)] text-white ring-1 ring-white/10" : "bg-white ring-1 ring-line"}`}>
               <div>
                 <span className={`grid size-14 place-items-center rounded-2xl ${flagship ? "bg-white/10 text-workhorse-bright" : "bg-mastermind-soft text-mastermind"}`}>
                   <OccasionIcon id={id} size={30} />

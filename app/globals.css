@@ -66,3 +66,62 @@ input, select, textarea { font: inherit; }
 /* ---------- Subtle enter for result sections (one orchestrated moment) ---------- */
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 .rise-in { animation: rise-in 380ms ease-out both; }
+
+/* ---------- Night theme (marketing site): swap tokens; utilities follow automatically ---------- */
+.theme-night {
+  --color-paper: #0f0d24;
+  --color-white: #1a1738;
+  --color-card: #1a1738;
+  --color-ink: #f4f2ff;
+  --color-ink-2: #c3c0e0;
+  --color-ink-3: #8e8ab3;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-mastermind: #9d9bff;
+  --color-mastermind-soft: rgba(157, 155, 255, 0.14);
+  --color-workhorse: #f5bd4a;
+  --color-workhorse-bright: #f5bd4a;
+  --color-workhorse-soft: rgba(245, 189, 74, 0.14);
+  --color-critic: #ff7a8a;
+  --color-critic-soft: rgba(255, 122, 138, 0.14);
+  --color-validator: #4fd6c6;
+  --color-validator-soft: rgba(79, 214, 198, 0.12);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  color-scheme: dark;
+}
+.theme-night :focus-visible { outline-color: #9d9bff; }
+/* restore day tokens inside night (e.g. the footer, which draws its own night sky) */
+.theme-day {
+  --color-white: #ffffff;
+  --color-ink: #1a1c29;
+  --color-paper: #f6f7fb;
+  color-scheme: light;
+}
+
+/* subtle grain + grid backdrop for hero */
+.night-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
+}
+
+/* glowing text gradient used once, in the hero */
+.text-glow {
+  background: linear-gradient(100deg, #f4f2ff 20%, #f5bd4a 45%, #ff7a8a 65%, #9d9bff 85%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* pointer spotlight cards */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(157,155,255,.18), transparent 45%);
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* marquee */
+@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.marquee { animation: marquee 38s linear infinite; }
+.marquee:hover { animation-play-state: paused; }

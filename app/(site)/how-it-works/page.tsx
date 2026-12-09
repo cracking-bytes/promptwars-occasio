@@ -52,7 +52,7 @@ export default function HowItWorks() {
           </ul>
         </div>
         <div className="space-y-4">
-          <div className="rounded-3xl bg-[#1d1a3f] p-6 text-white sm:p-8">
+          <div className="theme-day rounded-3xl bg-[linear-gradient(135deg,#231d52,#1a1738)] p-6 text-white ring-1 ring-white/10 sm:p-8">
             <h2 className="display text-3xl font-extrabold">Honest by design</h2>
             <ul className="mt-4 space-y-3 text-white/80">
               <li>

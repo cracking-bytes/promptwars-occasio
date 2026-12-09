@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fireworks, Marquee, Reveal, SpotlightGroup, WordReveal } from "@/components/fx";
 import { LogoMark } from "@/components/Logo";
 import { OccasionIcon } from "@/components/OccasionIcon";
 import { PROFILES, type ProfileId } from "@/lib/profiles";
@@ -39,42 +40,81 @@ export default function Home() {
   return (
     <main>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[36rem] rounded-full bg-mastermind/10 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-workhorse-bright/10 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:py-24">
+      <section className="relative isolate overflow-hidden">
+        <div aria-hidden className="night-grid absolute inset-0 -z-10" />
+        <div aria-hidden className="absolute left-1/2 top-[-20%] -z-10 h-[38rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(157,155,255,.28),transparent)]" />
+        <Fireworks className="absolute inset-0 -z-10 h-full w-full opacity-90" />
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-24">
           <div>
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-sm text-ink-2">
-              <span className="size-2 rounded-full bg-validator" aria-hidden />
-              Plans that check their own work
-            </p>
-            <h1 className="display text-5xl font-extrabold leading-[0.98] tracking-tight text-ink sm:text-6xl lg:text-7xl">
-              Every occasion.
-              <br />
-              Every detail.
+            <Reveal y={10}>
+              <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white/60 px-3 py-1.5 text-sm text-ink-2 backdrop-blur">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-validator opacity-60 motion-reduce:hidden" />
+                  <span className="relative inline-flex size-2 rounded-full bg-validator" />
+                </span>
+                Plans that check their own work
+              </p>
+            </Reveal>
+            <h1 className="display text-[3.4rem] font-extrabold leading-[0.95] tracking-tight sm:text-7xl lg:text-[5.6rem]">
+              <WordReveal text="Every occasion." className="block" />
+              <WordReveal text="Every detail." className="text-glow block" delay={0.25} />
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-ink-2 sm:text-xl">
-              Tell Occasio what you&apos;re celebrating. Get a timed schedule, a budget that adds up, a checklist and a risk plan, built for your kind of occasion and double-checked before you see it.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/plan" className="rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-white shadow-[0_12px_28px_-12px_rgba(26,28,41,.6)] transition-colors hover:bg-mastermind">
-                Start planning, it&apos;s free
-              </Link>
-              <Link href="/plan?example=wedding" className="rounded-full border border-line bg-white px-6 py-3.5 text-lg font-bold text-ink hover:border-ink">
-                Try a wedding example
-              </Link>
-            </div>
-            <p className="mt-4 text-sm text-ink-3">No sign-up. A full plan in about a minute.</p>
+            <Reveal delay={0.5}>
+              <p className="mt-7 max-w-xl text-lg text-ink-2 sm:text-xl">
+                Tell Occasio what you&apos;re celebrating. Three AI planners build the schedule, the budget, the checklist and the hampers, argue over every detail, and hand you a plan that actually adds up.
+              </p>
+            </Reveal>
+            <Reveal delay={0.65}>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <Link href="/plan" className="group relative rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-paper shadow-[0_0_0_1px_rgba(255,255,255,.1),0_18px_40px_-12px_rgba(157,155,255,.65)] transition-transform hover:-translate-y-0.5">
+                  Start planning, free
+                  <span aria-hidden className="ml-2 inline-block transition-transform group-hover:translate-x-1">
+                    ›
+                  </span>
+                </Link>
+                <Link href="/plan?example=wedding" className="rounded-full border border-line bg-white/50 px-6 py-3.5 text-lg font-bold backdrop-blur transition-colors hover:border-ink-3">
+                  Plan a 3-day wedding
+                </Link>
+              </div>
+              <p className="mt-5 text-sm text-ink-3">No sign-up. A checked plan in about a minute.</p>
+            </Reveal>
           </div>
 
-          <PlanPreview />
+          <Reveal delay={0.35} y={40}>
+            <PlanPreview />
+          </Reveal>
+        </div>
+
+        {/* occasions marquee */}
+        <div className="border-y border-line bg-white/40 py-4 backdrop-blur">
+          <Marquee
+            items={[
+              "Indian weddings",
+              "Mehendi & Sangeet",
+              "College tech fests",
+              "Birthday parties",
+              "Corporate offsites",
+              "Ganesh utsav",
+              "Anniversaries",
+              "Hackathons",
+              "Baby showers",
+              "Product launches",
+              "Receptions",
+              "Workshops",
+            ].map((t) => (
+              <span key={t} className="display flex items-center gap-3 px-3 text-lg font-bold text-ink-2">
+                <span aria-hidden className="size-1.5 rounded-full bg-workhorse-bright" />
+                {t}
+              </span>
+            ))}
+          />
         </div>
       </section>
 
       {/* DIFFERENT */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr]">
-          <div className="lg:sticky lg:top-24 lg:self-start">
+          <Reveal className="lg:sticky lg:top-24 lg:self-start">
             <p className="font-bold text-critic">Why Occasio</p>
             <h2 className="display mt-1 text-4xl font-extrabold leading-[1.02] sm:text-5xl">AI planning is easy. Until it&apos;s an Indian wedding.</h2>
             <p className="mt-4 text-lg text-ink-2">
@@ -83,8 +123,8 @@ export default function Home() {
             <Link href="/plan?example=wedding" className="mt-6 inline-block rounded-full bg-ink px-6 py-3 font-bold text-white hover:bg-mastermind">
               See it plan a 3-day wedding
             </Link>
-          </div>
-          <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
+          </Reveal>
+          <Reveal delay={0.1} className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
             <div className="grid grid-cols-[1fr_1fr] border-b border-line bg-paper text-sm font-bold sm:grid-cols-[1.1fr_1fr_1fr]">
               <span className="hidden px-5 py-3 text-ink-3 sm:block">What it takes</span>
               <span className="px-5 py-3 text-ink-3">A generic AI planner</span>
@@ -121,7 +161,7 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -136,10 +176,11 @@ export default function Home() {
             Explore occasions
           </Link>
         </div>
+        <SpotlightGroup>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {OCCASIONS.map((o) => (
             <li key={o.id}>
-              <Link href={`/plan?occasion=${o.id}`} className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-[0_16px_32px_-20px_rgba(26,28,41,.35)]">
+              <Link href={`/plan?occasion=${o.id}`} className="spotlight group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-ink/30">
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mastermind-soft text-mastermind transition-colors group-hover:bg-mastermind group-hover:text-white">
                   <OccasionIcon id={o.id} size={26} />
                 </span>
@@ -154,25 +195,26 @@ export default function Home() {
             </li>
           ))}
         </ul>
+        </SpotlightGroup>
       </section>
 
       {/* HOW */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 className="display text-3xl font-extrabold sm:text-4xl">Three planners. One checked plan.</h2>
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <SpotlightGroup className="mt-8 grid gap-4 lg:grid-cols-3">
           {[
             { c: "bg-mastermind", n: "Mastermind", t: "Breaks it down", d: "Turns your occasion into a short list of planning tasks and works out what has to happen first." },
             { c: "bg-workhorse-bright", n: "Workhorse", t: "Builds the plan", d: "Writes the schedule, splits the budget with a reserve, dates every checklist item and lists the risks." },
             { c: "bg-critic", n: "Devil's Advocate", t: "Finds the problems", d: "Looks for clashes, overspending and anything you'd forget, then sends the work back until it's fixed." },
-          ].map((s) => (
-            <div key={s.n} className="rounded-3xl border border-line bg-white p-6">
+          ].map((s, i) => (
+            <Reveal key={s.n} delay={i * 0.12} className="spotlight rounded-3xl border border-line bg-white p-6">
               <span className={`display grid size-11 place-items-center rounded-full ${s.c} text-lg font-bold text-white`}>{s.n[0]}</span>
               <p className="mt-4 text-sm font-bold text-ink-3">{s.n}</p>
               <p className="display text-2xl font-bold">{s.t}</p>
               <p className="mt-2 text-ink-2">{s.d}</p>
-            </div>
+            </Reveal>
           ))}
-        </div>
+        </SpotlightGroup>
         <div className="mt-4 flex flex-col gap-3 rounded-3xl border border-dashed border-validator bg-validator-soft/60 p-6 sm:flex-row sm:items-center">
           <span className="display grid size-11 shrink-0 place-items-center rounded-full bg-validator text-lg font-bold text-white">✓</span>
           <p className="flex-1 text-ink">
@@ -187,26 +229,26 @@ export default function Home() {
       {/* WHAT YOU GET */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 className="display text-3xl font-extrabold sm:text-4xl">Everything you need to run the day</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <SpotlightGroup className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {[
             { t: "Budget", q: "Can I afford this?", d: "Itemised estimates with their reasoning, a contingency reserve, a function-wise split and vendor advances." },
             { t: "Schedule", q: "What happens when?", d: "A day-by-day timeline with real dates, setup and changeover time, and no clashes." },
             { t: "Checklist", q: "What do I prepare?", d: "Tasks with owners, priorities and due dates counted back from your event. Tick them off as you go." },
             { t: "Risks", q: "What could go wrong?", d: "Event-specific risks with a plan B, plus every assumption we made, out in the open." },
             { t: "Hampers", q: "Who gets what?", d: "Welcome hampers, return gifts and favours: recipients, quantities, contents and handover, all inside your budget." },
-          ].map((f) => (
-            <div key={f.t} className="rounded-3xl bg-white p-6 ring-1 ring-line">
+          ].map((f, i) => (
+            <Reveal key={f.t} delay={i * 0.08} className="spotlight rounded-3xl bg-white p-6 ring-1 ring-line">
               <p className="display text-2xl font-bold">{f.t}</p>
               <p className="font-bold text-mastermind">{f.q}</p>
               <p className="mt-2 text-ink-2">{f.d}</p>
-            </div>
+            </Reveal>
           ))}
-        </div>
+        </SpotlightGroup>
       </section>
 
       {/* WEDDING SPOTLIGHT */}
       <section className="px-4 py-14 sm:px-6">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#1d1a3f] p-8 text-white sm:p-12">
+        <div className="theme-day relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#231d52,#1a1738_55%,#2a1630)] p-8 text-white ring-1 ring-white/10 sm:p-12">
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-critic/30 blur-3xl" />
           <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
             <div>
@@ -215,7 +257,7 @@ export default function Home() {
               <p className="mt-4 max-w-lg text-lg text-white/75">
                 Five functions over three days, a different guest count for each, family members with their own jobs, out-of-town guests to house and move, and vendors who want advances. Occasio keeps all of it in one plan.
               </p>
-              <Link href="/plan?example=wedding" className="mt-8 inline-block rounded-full bg-white px-6 py-3 font-bold text-ink hover:bg-workhorse-soft">
+              <Link href="/plan?example=wedding" className="mt-8 inline-block rounded-full bg-[#f4f2ff] px-6 py-3 font-bold text-[#1a1c29] hover:bg-[#f5bd4a]">
                 Plan the example wedding
               </Link>
             </div>
@@ -302,7 +344,7 @@ export default function Home() {
 function PlanPreview() {
   return (
     <div className="relative mb-10 sm:mb-20" aria-label="Example of an Occasio plan">
-      <div className="rotate-[1.5deg] rounded-3xl border border-line bg-white p-5 shadow-[0_40px_80px_-40px_rgba(26,28,41,.45)]">
+      <div className="rounded-3xl border border-line bg-white/80 p-5 shadow-[0_0_0_1px_rgba(255,255,255,.04),0_40px_100px_-30px_rgba(157,155,255,.45)] backdrop-blur-xl">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm text-ink-3">Example plan</span>
           <span className="stamp display rounded-lg border-[3px] border-workhorse-bright px-2.5 py-0.5 text-sm font-extrabold text-workhorse">≈ Feasible with compromises</span>
