@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Bricolage_Grotesque, Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
 import { Cursor } from "@/components/Cursor";
@@ -15,7 +16,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#f6f7fb", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Reading request headers renders pages per request, so each response carries a fresh CSP nonce (set in middleware.ts).
+  await headers();
   return (
     <html lang="en" className={`${bricolage.variable} ${atkinson.variable}`}>
       <body className="flex min-h-screen flex-col">
