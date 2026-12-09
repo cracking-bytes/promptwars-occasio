@@ -46,3 +46,23 @@ input, select, textarea { font: inherit; }
 @media print {
   .no-print { display: none !important; }
 }
+
+/* ---------- Logo motion (transform/opacity only) ---------- */
+.logo-anim .logo-cal { transform-origin: 32px 40px; animation: logo-pop 520ms cubic-bezier(.2,1.4,.4,1) both; }
+.logo-anim .logo-rings { animation: logo-drop 420ms 260ms cubic-bezier(.2,1.2,.4,1) both; }
+.logo-anim .logo-core { transform-origin: 22px 54px; animation: logo-core 600ms 420ms ease-out both; }
+.logo-anim .logo-p { animation: logo-burst 700ms cubic-bezier(.15,.9,.3,1) both; }
+@keyframes logo-pop { 0% { transform: scale(.4) rotate(-8deg); opacity: 0 } 100% { transform: none; opacity: 1 } }
+@keyframes logo-drop { 0% { transform: translateY(-10px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+@keyframes logo-core { 0% { transform: scale(0) } 60% { transform: scale(1.6) } 100% { transform: scale(1) } }
+@keyframes logo-burst { 0% { transform: scale(0); opacity: 0 } 70% { opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+
+/* ---------- Footer skyline ---------- */
+@keyframes lantern-rise { 0% { transform: translateY(0) } 50% { transform: translateY(-14px) } 100% { transform: translateY(0) } }
+.lantern { animation: lantern-rise 6s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+.twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+
+/* ---------- Subtle enter for result sections (one orchestrated moment) ---------- */
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.rise-in { animation: rise-in 380ms ease-out both; }

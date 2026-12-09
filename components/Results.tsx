@@ -25,9 +25,12 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
-export function Results({ result, onEdit }: { result: PlanResult; onEdit: () => void }) {
-  const [tab, setTab] = useState<TabKey>("budget");
+export function Results({ result, onEdit, mode = "judge" }: { result: PlanResult; onEdit: () => void; mode?: "user" | "judge" }) {
+  const judge = mode === "judge";
+  const tabs = judge ? TABS : TABS.filter((t) => t.key !== "audit");
+  const [tabState, setTab] = useState<TabKey>("budget");
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
+  const tab: TabKey = !judge && tabState === "audit" ? "budget" : tabState;
   const st = STATUS[result.status];
   const m = (n: number) => fmtMoney(n, result.input.currency);
   const resolved = result.issues.filter((i) => i.status === "resolved").length;
@@ -55,13 +58,13 @@ export function Results({ result, onEdit }: { result: PlanResult; onEdit: () => 
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const n = (i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
-    setTab(TABS[n].key);
+    const n = (i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+    setTab(tabs[n].key);
     tabRefs.current[n]?.focus();
   };
 
   return (
-    <section aria-label="Your event plan" className="space-y-5">
+    <section aria-label="Your event plan" className="rise-in space-y-5">
       {/* Verdict */}
       <div className={`flex flex-col gap-4 rounded-2xl border ${st.bg} border-line p-5 sm:flex-row sm:items-center`}>
         <div className={`stamp display inline-flex shrink-0 items-center gap-2 self-start rounded-lg border-[3px] ${st.cls} bg-white/70 px-3 py-1.5 text-lg font-extrabold`} role="status">
@@ -82,13 +85,30 @@ export function Results({ result, onEdit }: { result: PlanResult; onEdit: () => 
                 ))}
             </ul>
           )}
-          {unresolved > 0 && (
+          {unresolved > 0 && judge && (
             <button onClick={() => setTab("audit")} className="no-print mt-2 text-sm font-bold text-critic underline underline-offset-4">
               See evidence and suggested fixes in the Audit tab
             </button>
           )}
         </div>
       </div>
+
+      {judge && (
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-mastermind/25 bg-mastermind/15 text-sm sm:grid-cols-5">
+          {[
+            ["Model calls", String(result.llmCalls)],
+            ["Review rounds", String(result.rounds.length)],
+            ["Code findings", String(result.rounds.reduce((n, r) => n + r.codeFindings.length, 0))],
+            ["AI issues", String(result.rounds.reduce((n, r) => n + r.aiIssues.length, 0))],
+            ["Time", `${(result.durationMs / 1000).toFixed(1)}s`],
+          ].map(([k, v]) => (
+            <div key={k} className="bg-mastermind-soft px-3 py-2">
+              <dt className="text-mastermind/80">{k}</dt>
+              <dd className="display text-xl font-bold text-mastermind">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {/* Overview */}
       <div>
@@ -124,7 +144,7 @@ export function Results({ result, onEdit }: { result: PlanResult; onEdit: () => 
       {/* Tabs */}
       <div>
         <div role="tablist" aria-label="Plan sections" className="no-print flex gap-1 overflow-x-auto border-b border-line">
-          {TABS.map((t, i) => (
+          {tabs.map((t, i) => (
             <button
               key={t.key}
               ref={(el) => {
@@ -152,7 +172,7 @@ export function Results({ result, onEdit }: { result: PlanResult; onEdit: () => 
           {tab === "schedule" && <SchedulePanel r={result} />}
           {tab === "checklist" && <ChecklistPanel r={result} />}
           {tab === "risks" && <RisksPanel r={result} />}
-          {tab === "audit" && <AuditPanel r={result} />}
+          {tab === "audit" && judge && <AuditPanel r={result} />}
         </div>
       </div>
     </section>
