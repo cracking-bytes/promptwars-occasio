@@ -4,7 +4,10 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { PlanWizard } from "@/components/PlanWizard";
-import { AgentFeed, AGENTS, StageStepper } from "@/components/AgentFeed";
+import { AgentFeed, StageStepper } from "@/components/AgentFeed";
+import { UserProgress } from "@/components/plan/UserProgress";
+import { JudgeGuide } from "@/components/plan/JudgeGuide";
+import { funnyError } from "@/lib/funnyError";
 import { LogoMark } from "@/components/Logo";
 import { OccasionIcon } from "@/components/OccasionIcon";
 import type { OrchestrationEvent, PlanResult } from "@/lib/schemas";
@@ -271,129 +274,5 @@ function Planner() {
         </div>
       )}
     </main>
-  );
-}
-
-/** Humorous headline + line for each failure type; the real error is always shown underneath. */
-function funnyError(msg: string): { title: string; joke: string } {
-  if (/rate limit|too many|try again in/i.test(msg)) return { title: "The planners need a chai break.", joke: "You've been planning faster than they can sip. Give them a minute, then try again." };
-  if (/unavailable|busy|overloaded/i.test(msg)) return { title: "Our planners are stuck in baraat traffic.", joke: "The band is playing, the horse won't move, and nobody can get through. Try again in a moment." };
-  if (/malformed/i.test(msg)) return { title: "Workhorse handed in its homework in crayon. Twice.", joke: "We asked it to redo it neatly and it drew a sun again. We refused to show you a half-checked plan." };
-  if (/cancel/i.test(msg)) return { title: "You called off the party.", joke: "No hard feelings. The caterers are only slightly upset. Your details are right where you left them." };
-  if (/connection|closed|network|fetch/i.test(msg)) return { title: "The connection left the party early.", joke: "Probably went to find parking. Check your internet and try again." };
-  if (/api key|server is missing/i.test(msg)) return { title: "The planners forgot their invitations at home.", joke: "They're at the gate without a pass. This one's on us, not you." };
-  return { title: "Well, that didn't go to plan.", joke: "Ironic, for a planner. Give it another go." };
-}
-
-/** User-facing progress: real events, translated into plain language. No transcript, no fake ETA. */
-function UserProgress({ events, onCancel }: { events: OrchestrationEvent[]; onCancel: () => void }) {
-  const stages = new Set(events.filter((e) => e.type === "stage").map((e) => (e as { stage: string }).stage));
-  const found = events
-    .filter((e) => e.type === "findings" || e.type === "review")
-    .reduce((n, e) => n + (e.type === "findings" ? e.findings.filter((f) => f.severity !== "minor").length : e.type === "review" ? e.issues.length : 0), 0);
-  const revisions = events.filter((e) => e.type === "revision").length;
-  const tasks = events.find((e) => e.type === "tasks") as { tasks: unknown[] } | undefined;
-  const steps = [
-    { key: "plan", label: "Understanding your occasion", done: stages.has("execute"), note: tasks ? `${tasks.tasks.length} planning tasks set` : "" },
-    { key: "execute", label: "Drafting your schedule, budget and checklist", done: stages.has("check"), note: "" },
-    { key: "check", label: "Checking every number and timing", done: stages.has("revise") || stages.has("final") || events.filter((e) => e.type === "review").length > 0, note: found ? `${found} things to improve so far` : "" },
-    { key: "revise", label: "Fixing what we found", done: stages.has("final"), note: revisions ? `${revisions} round${revisions > 1 ? "s" : ""} of fixes` : "only if needed" },
-  ];
-  const current = steps.findIndex((s) => !s.done);
-  return (
-    <div className="rise-in rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_-12px_rgba(26,28,41,.18)]" aria-live="polite">
-      <div className="flex items-center gap-4">
-        <span className="relative">
-          <LogoMark size={52} className="breathe" />
-        </span>
-        <div className="flex-1">
-          <p className="display text-2xl font-bold">Planning your event…</p>
-          <p className="text-ink-2">Usually under a minute. Each step below updates as it actually happens.</p>
-        </div>
-        <button onClick={onCancel} className="rounded-lg border border-line px-3 py-1.5 text-sm font-bold hover:border-critic hover:text-critic">
-          Cancel
-        </button>
-      </div>
-      <ol className="mt-5 space-y-3">
-        {steps.map((s, i) => {
-          const active = i === current;
-          return (
-            <li key={s.key} className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold ${s.done ? "bg-validator text-white" : active ? "border-2 border-ink text-ink" : "border border-line text-ink-3"}`}
-              >
-                {s.done ? "✓" : active ? <span className="pulse-dot">●</span> : i + 1}
-              </span>
-              <span className={`flex-1 ${s.done ? "text-ink" : active ? "font-bold text-ink" : "text-ink-3"}`}>
-                {s.label}
-                <span className="sr-only">{s.done ? " (done)" : active ? " (in progress)" : ""}</span>
-              </span>
-              {s.note && <span className="text-sm text-ink-3">{s.note}</span>}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
-
-function JudgeGuide({ onSwitch }: { onSwitch: () => void }) {
-  const trio = [
-    { a: AGENTS.mastermind, says: "Breaks the event into 5–9 dependency-ordered tasks using the selected Event Intelligence Profile." },
-    { a: AGENTS.workhorse, says: "Executes the tasks into a structured plan, every item tagged with its task and function." },
-    { a: AGENTS.critic, says: "Audits against your inputs and the profile, receiving the code findings as facts it can't dispute." },
-    { a: AGENTS.validator, says: "15 deterministic rules: arithmetic, overlaps, deadlines, per-function days and budgets, advances, prohibited items." },
-  ];
-  return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-mastermind/25 bg-white p-6">
-        <p className="display text-2xl font-extrabold">How to evaluate Occasio in 2 minutes</p>
-        <ol className="mt-4 space-y-3 text-[15px]">
-          <li className="flex gap-3">
-            <span className="display grid size-7 shrink-0 place-items-center rounded-full bg-ink font-bold text-white">1</span>
-            <span>
-              <strong>Experience it as a user.</strong> Switch to{" "}
-              <button onClick={onSwitch} className="font-bold text-mastermind underline underline-offset-4">
-                User view
-              </button>
-              , load the 3-day Indian wedding example and plan it. You&apos;ll see only what an organiser sees.
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <span className="display grid size-7 shrink-0 place-items-center rounded-full bg-ink font-bold text-white">2</span>
-            <span>
-              <strong>Open Judge view on the same result.</strong> The full transcript of real backend events replays: tasks assigned, code findings, critic issues, targeted revisions.
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <span className="display grid size-7 shrink-0 place-items-center rounded-full bg-ink font-bold text-white">3</span>
-            <span>
-              <strong>Check the Audit tab.</strong> Every issue is labelled code-verified or AI judgement, with evidence, the fix requested and the round it was resolved. The verdict is computed in code.
-            </span>
-          </li>
-        </ol>
-        <p className="mt-4 text-sm text-ink-3">Or stay in Judge view and run a plan to watch the agents live.</p>
-      </div>
-      <ol className="space-y-3">
-        {trio.map(({ a, says }) => (
-          <li key={a.name} className={`flex gap-4 rounded-2xl border-l-4 ${a.ring} bg-white p-4`}>
-            <span aria-hidden className={`display grid size-11 shrink-0 place-items-center rounded-full ${a.bg} text-lg font-bold text-white`}>
-              {a.initial}
-            </span>
-            <div>
-              <p className="display text-xl font-bold">{a.name}</p>
-              <p className="text-ink-2">{says}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div className="rounded-2xl border border-dashed border-validator bg-validator-soft/60 p-4 text-[15px]">
-        <p className="font-bold text-validator">The loop, bounded and honest</p>
-        <p className="mt-1 text-ink">
-          Issues go into a ledger. Workhorse revises only the flagged tasks plus their dependents, then the whole plan is re-validated, with at most 2 rounds and at most 7 model calls. Anything still open is reported as <em>Unresolved constraints</em>, never hidden.
-        </p>
-      </div>
-    </div>
   );
 }

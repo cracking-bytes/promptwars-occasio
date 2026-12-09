@@ -16,7 +16,7 @@
 ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod_4-3E67B1?logo=zod&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-49_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-63_passing-6E9F18?logo=vitest&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-FFF312?logo=framer&logoColor=black)
 
 </div>
@@ -330,7 +330,7 @@ type OrchestrationEvent =
 | AI | **Google Gemini** via `@google/genai` | JSON-schema constrained output; Flash-Lite is fast enough for a 7-call loop |
 | Validation | **Zod 4** | One schema for the API, LLM output and the Gemini response schema |
 | Charts | **Recharts** | Budget donut (lazy-loaded) |
-| Testing | **Vitest** | 49 unit tests with a mocked LLM |
+| Testing & lint | **Vitest** · **ESLint** | 63 tests (mocked LLM for the agent loop); Next.js + TypeScript lint rules |
 | Hosting | **Docker** → **Google Cloud Run** (`asia-south1`) | Scales to zero; capped at 2 instances |
 | Tooling | **sharp** · headless **Chromium** (DevTools Protocol) | Pre-resized images; real screenshots and the demo GIF in this README |
 
@@ -459,13 +459,14 @@ Details and honest notes: [SKILLS.md](SKILLS.md).
 
 ## 18. Testing & quality assurance
 
-- **49 automated tests** (Vitest), all passing: validators (21) · profiles & hampers (16) · orchestrator with a scripted mock LLM (12).
+- **63 automated tests** (Vitest), all passing: validators (21) · profiles & hampers (16) · orchestrator with a scripted mock LLM (12) · API route (6) · rate limiting & client IP (3) · planner form & error messages (5). ESLint (Next.js + TypeScript rules) passes with zero warnings.
 - The orchestrator tests cover: a normal plan validated in 3 calls · budget overflow → revision of the flagged task plus its dependents → validated · schedule conflict · **persistent problems → stops after 2 rounds and reports *Unresolved*** · AI issue fixed and marked resolved · malformed JSON → one repair → success · malformed twice → retryable error with **no fake plan** · API failure · cyclic task graph re-planned · prompt-injection containment · `<kept_items>` passed to revisions.
 - **Real end-to-end runs** against Gemini (fest, birthday, workshop, ₹5,000 for 200 guests, 3-day wedding with and without hampers), stored as raw streams in `docs/runs/`.
 - **Browser testing** on desktop, ~1000 px and 375 px mobile: fixed horizontal overflow, an SSR hydration mismatch, and a stale-chunk dev issue.
 
 ```bash
-npm test          # 49 tests
+npm test          # 63 tests
+npm run lint      # ESLint, zero warnings
 npm run typecheck
 ```
 
@@ -475,9 +476,9 @@ Full expected-vs-actual results: [TEST_CASES.md](TEST_CASES.md).
 
 - **Secrets:** the Gemini key is server-only (verified absent from the client bundle); `.env*` is gitignored; `.env.example` is provided.
 - **Input:** Zod bounds on every field, cross-field rules, an 8 KB body cap.
-- **Abuse and cost controls:** per-IP rate limit, a concurrency cap, at most 7 model calls per plan, a 200 s time budget, Cloud Run capped at 2 instances.
+- **Abuse and cost controls:** per-IP rate limit (using the proxy-appended client IP, so a forged `X-Forwarded-For` can't dodge it), a concurrency cap, at most 7 model calls per plan, a 200 s time budget, Cloud Run capped at 2 instances.
 - **Untrusted AI output:** every response is Zod-validated and rendered as React text only (no `dangerouslySetInnerHTML`); user text is fenced as data in prompts.
-- **Headers and runtime:** `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, no `X-Powered-By`; the container runs as a non-root user.
+- **Headers and runtime:** a first-party-only **Content-Security-Policy**, HSTS, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, no `X-Powered-By`; the container runs as a non-root user.
 - **Privacy:** no accounts, no database. Plans live in your browser's localStorage.
 - **Known:** `npm audit` reports PostCSS advisories in Next 15's *build-time* CSS tooling. The app only processes its own CSS; the fix needs a Next 16 upgrade.
 

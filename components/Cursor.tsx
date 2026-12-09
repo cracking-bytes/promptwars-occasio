@@ -15,7 +15,9 @@ export function Cursor() {
   const ring = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Fine pointers only; respect users who rely on their own high-contrast / forced-colour system cursor.
     if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-contrast: more), (forced-colors: active)").matches) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const d = dot.current;
     const r = ring.current;

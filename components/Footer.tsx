@@ -271,7 +271,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-white/10 py-6 text-sm text-white/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-white/10 py-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 Occasio. Costs are planning estimates, not quotes.</span>
           <span>Your plans stay in your browser.</span>
         </div>

@@ -2,7 +2,9 @@
 
 Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
 
-## 1. Automated tests (`npm test`, Vitest, mocked LLM): **49 / 49 passing**
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **63 / 63 passing**
+
+Also: `tests/api.test.ts` (6: non-JSON 400, oversized 413, field errors, past date and bad function day, missing key fails safely with 500, rate limit 429 on the 7th plan) · `tests/ratelimit.test.ts` (3) · `tests/planForm.test.ts` (5: both examples valid end to end, missing essentials, function mistakes, hamper payload, error-message mapping).
 
 Files: `tests/validators.test.ts` (21) · `tests/profiles.test.ts` (16: profile registry, input consistency, functions, venue double-booking, vendor advances, dowry, hampers) · `tests/orchestrator.test.ts` (12).
 

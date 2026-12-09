@@ -27,3 +27,12 @@ export function tryAcquire(): boolean {
 export function release() {
   active = Math.max(0, active - 1);
 }
+
+/**
+ * Client IP for rate limiting. Proxies (Cloud Run's front end) APPEND the real client IP to
+ * X-Forwarded-For, while anything earlier in the list can be forged by the client, so the last entry is used.
+ */
+export function clientIp(headers: Headers): string {
+  const xff = (headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return xff.at(-1) || headers.get("x-real-ip") || "local";
+}

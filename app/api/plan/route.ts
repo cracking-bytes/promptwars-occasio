@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { EventInputSchema, checkInputConsistency, type OrchestrationEvent } from "@/lib/schemas";
 import { GeminiLLM, LLMError } from "@/lib/llm";
 import { runOrchestration } from "@/lib/orchestrator";
-import { rateLimit, release, tryAcquire } from "@/lib/ratelimit";
+import { clientIp, rateLimit, release, tryAcquire } from "@/lib/ratelimit";
 import { todayIST } from "@/lib/today";
 
 export const runtime = "nodejs";
@@ -38,8 +38,7 @@ export async function POST(req: NextRequest) {
   const dateErrors = checkInputConsistency(parsed.data, today);
   if (dateErrors.length) return json(400, { error: dateErrors.join(" "), fields: dateErrors.map((m) => ({ field: "eventDate", message: m })) });
 
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
-  const rl = rateLimit(ip);
+  const rl = rateLimit(clientIp(req.headers));
   if (!rl.ok) return json(429, { error: `Too many plans generated. Try again in ${Math.ceil(rl.retryAfterSec / 60)} min.` }, { "retry-after": String(rl.retryAfterSec) });
   if (!tryAcquire()) return json(503, { error: "The planners are busy with other events. Please retry in a moment." });
 

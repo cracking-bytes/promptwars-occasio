@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 export function IntroSplash() {
   const [state, setState] = useState<"hidden" | "playing" | "leaving">("hidden");
   const decided = useRef(false);
+  const skipRef = useRef<HTMLButtonElement>(null);
 
   // decide once per mount (ref guard survives React's dev double-invoke of effects)
   useEffect(() => {
@@ -26,6 +27,7 @@ export function IntroSplash() {
 
   useEffect(() => {
     if (state !== "playing") return;
+    skipRef.current?.focus({ preventScroll: true });
     const t = setTimeout(() => leave(), 5200);
     const onKey = () => leave();
     window.addEventListener("keydown", onKey);
@@ -33,7 +35,6 @@ export function IntroSplash() {
       clearTimeout(t);
       window.removeEventListener("keydown", onKey);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   const leave = () => {
@@ -45,7 +46,8 @@ export function IntroSplash() {
   return (
     <div
       role="dialog"
-      aria-label="Occasio"
+      aria-modal="true"
+      aria-label="Occasio intro"
       onClick={leave}
       className={`fixed inset-0 z-[60] grid cursor-pointer place-items-center bg-[#0f0d24] transition-opacity duration-500 ${state === "leaving" ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
@@ -59,7 +61,7 @@ export function IntroSplash() {
         preload="auto"
         onEnded={() => setTimeout(leave, 350)}
       />
-      <button onClick={leave} className="absolute bottom-8 right-8 rounded-full px-4 py-2 text-sm font-bold text-[#c3c0e0] ring-1 ring-[#ffffff33] hover:text-[#ffffff]">
+      <button ref={skipRef} onClick={leave} className="absolute bottom-8 right-8 rounded-full px-4 py-2 text-sm font-bold text-[#c3c0e0] ring-1 ring-[#ffffff33] hover:text-[#ffffff]">
         Skip intro
       </button>
     </div>

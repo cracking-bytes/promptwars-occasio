@@ -11,11 +11,13 @@ Solo hackathon project (PromptWars × Syntax Squad, 9 Dec 2026). Next.js 15 + Ty
 - Max 2 correction rounds; max ~7 LLM calls per plan (+1 repair per malformed response).
 
 ## Commands
-- `npm run dev` · `npm test` · `npm run typecheck` · `npm run build`
+- `npm run dev` · `npm test` · `npm run lint` · `npm run typecheck` · `npm run build`
 
 ## Layout
 - `app/api/plan/route.ts` — POST, streams NDJSON `OrchestrationEvent`s
 - `lib/orchestrator.ts` — state machine + correction loop
 - `lib/validators/index.ts` — deterministic engine
 - `lib/llm.ts` — Gemini client, retries, fallback, structured parse + repair
-- `components/` — EventForm, AgentFeed, Results
+- `lib/profiles.ts` — Event Intelligence Profiles; `lib/validators/profile.ts` — category rules
+- `app/(site)` — marketing pages; `app/(app)/plan` — planner app
+- `components/` — PlanWizard, AgentFeed, Results (+ `components/results/*` panels), AppShell, Footer, Cursor, fx
