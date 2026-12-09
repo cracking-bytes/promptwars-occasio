@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LogoMark } from "./Logo";
 import { PROFILES, PROFILE_IDS } from "@/lib/profiles";
 
@@ -149,7 +150,7 @@ function Skyline() {
 
 export function Footer() {
   return (
-    <footer className="no-print mt-16 text-white/85">
+    <footer className="no-print mt-20 text-white/85">
       <Skyline />
       <div style={{ background: NIGHT }}>
         <div className="mx-auto grid max-w-7xl gap-10 px-6 pb-8 pt-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -170,26 +171,37 @@ export function Footer() {
 
           <div>
             <h2 className="display mb-3 font-bold text-white">Plans for</h2>
-            <ul className="space-y-1.5 text-[15px] text-white/70">
+            <ul className="space-y-1.5 text-[15px]">
               {PROFILE_IDS.filter((p) => p !== "custom").map((p) => (
-                <li key={p}>{PROFILES[p].label}</li>
+                <li key={p}>
+                  <Link href={`/plan?occasion=${p}`} className="text-white/70 underline-offset-4 hover:text-white hover:underline">
+                    {PROFILES[p].label}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <h2 className="display mb-3 font-bold text-white">How it works</h2>
-            <ul className="space-y-1.5 text-[15px] text-white/70">
-              <li>Mastermind breaks it down</li>
-              <li>Workhorse builds the plan</li>
-              <li>Devil&apos;s Advocate audits it</li>
-              <li>Code verifies every number</li>
-              <li>Judge view shows it all</li>
+            <h2 className="display mb-3 font-bold text-white">Product</h2>
+            <ul className="space-y-1.5 text-[15px]">
+              {[
+                ["Start planning", "/plan"],
+                ["Occasions", "/occasions"],
+                ["How it works", "/how-it-works"],
+                ["Behind the scenes (Judge view)", "/plan?view=judge"],
+              ].map(([t, h]) => (
+                <li key={t}>
+                  <Link href={h} className="text-white/70 underline-offset-4 hover:text-white hover:underline">
+                    {t}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h2 className="display mb-3 font-bold text-white">Project</h2>
+            <h2 className="display mb-3 font-bold text-white">Open source</h2>
             <ul className="space-y-1.5 text-[15px]">
               {[
                 ["Source code", REPO],
@@ -209,7 +221,7 @@ export function Footer() {
         </div>
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-5 text-sm text-white/55 sm:flex-row">
-            <span>Built solo for PromptWars × Syntax Squad. Powered by Gemini, hosted on Google Cloud Run.</span>
+            <span>© 2026 Occasio. Powered by Gemini, hosted on Google Cloud Run.</span>
             <span>Costs are AI estimates, not quotes. Nothing you enter is stored.</span>
           </div>
         </div>

@@ -1,478 +1,296 @@
-"use client";
+import Link from "next/link";
+import { LogoMark } from "@/components/Logo";
+import { OccasionIcon } from "@/components/OccasionIcon";
+import { PROFILES, type ProfileId } from "@/lib/profiles";
 
-import { useEffect, useRef, useState } from "react";
-import { EventForm, EMPTY_FORM, exampleCollege, exampleWedding, type FormValues } from "@/components/EventForm";
-import { AgentFeed, AGENTS, StageStepper } from "@/components/AgentFeed";
-import dynamic from "next/dynamic";
-import { Logo, LogoMark } from "@/components/Logo";
-import { Footer } from "@/components/Footer";
-import type { OrchestrationEvent, PlanResult } from "@/lib/schemas";
-import { todayIST } from "@/lib/today";
+const OCCASIONS: { id: ProfileId; blurb: string }[] = [
+  { id: "indian_wedding", blurb: "Mehendi to reception, across days" },
+  { id: "personal", blurb: "Birthdays, anniversaries, showers" },
+  { id: "educational", blurb: "Fests, workshops, hackathons" },
+  { id: "corporate", blurb: "Offsites, launches, conferences" },
+  { id: "religious_cultural", blurb: "Pujas, festivals, community events" },
+  { id: "wedding", blurb: "Ceremony and reception, any tradition" },
+];
 
-// Results (with Recharts) is only needed once a plan exists: keep it out of the initial bundle.
-const Results = dynamic(() => import("@/components/Results").then((m) => m.Results), {
-  ssr: false,
-  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-white" aria-label="Loading your plan" />,
-});
-
-type Phase = "idle" | "running" | "done" | "error";
-export type Mode = "user" | "judge";
-
-function validate(v: FormValues, today: string): Record<string, string> {
-  const e: Record<string, string> = {};
-  if (v.eventType.trim().length < 2) e.eventType = "Tell us what kind of event it is.";
-  if (!v.eventDate) e.eventDate = "Pick a date.";
-  else if (v.eventDate < today) e.eventDate = "Pick today or a future date.";
-  const b = Number(v.budget);
-  if (!v.budget || !Number.isFinite(b) || b <= 0) e.budget = "Enter a budget greater than 0.";
-  else if (b > 1e9) e.budget = "That budget is too large for this planner.";
-  const g = Number(v.guests);
-  if (!v.guests || !Number.isInteger(g) || g < 1) e.guests = "Enter a whole number of guests (1 or more).";
-  else if (g > 100000) e.guests = "Up to 100,000 guests are supported.";
-  const d = Number(v.durationDays);
-  if (!Number.isInteger(d) || d < 1 || d > 7) e.durationDays = "Duration must be 1–7 days.";
-  if (v.endTime <= v.startTime) e.endTime = "End time must be after start time.";
-  const names = new Set<string>();
-  let fnBudget = 0;
-  for (const f of v.functions) {
-    const fd = Number(f.day);
-    if (!f.name.trim()) e.functions = "Give every function a name, or remove empty rows.";
-    else if (names.has(f.name.trim().toLowerCase())) e.functions = `"${f.name}" is listed twice.`;
-    else if (!Number.isInteger(fd) || fd < 1 || fd > d) e.functions = `"${f.name}" must be on a day between 1 and ${d}.`;
-    else if (f.guests && Number(f.guests) > g) e.functions = `"${f.name}" can't have more guests than the total.`;
-    names.add(f.name.trim().toLowerCase());
-    fnBudget += Number(f.budget) || 0;
-  }
-  if (fnBudget > b) e.functions = "Function budgets add up to more than the total budget.";
-  if (v.outstationGuests && Number(v.outstationGuests) > g) e.outstationGuests = "Can't exceed total guests.";
-  return e;
-}
+const FAQ = [
+  {
+    q: "How is this different from asking a chatbot?",
+    a: "A chatbot writes one draft and stops. Occasio splits the job across three planners. One of them only looks for mistakes, and code recalculates every total, timing and deadline. Problems go back to be fixed before you see the plan.",
+  },
+  {
+    q: "Are the costs real quotes?",
+    a: "No. They're planning estimates, each shown with how it was worked out (for example ₹180 a plate × 400 guests). Use them to set your budget split, then get quotes from vendors.",
+  },
+  {
+    q: "What if my budget is too small?",
+    a: "We still plan, scaled to what's realistic, and we tell you plainly. If a problem can't be solved within your numbers, the plan is marked 'Unresolved constraints' and the problem is named, never hidden.",
+  },
+  {
+    q: "Will it assume our wedding customs?",
+    a: "No. You describe your own traditions and choose your own functions. The suggestions are only a starting point, and anything you write takes priority.",
+  },
+  {
+    q: "Do you store my event?",
+    a: "No accounts, no database. Your plan stays in your browser; download or print it to keep it.",
+  },
+];
 
 export default function Home() {
-  const [today, setToday] = useState("2026-12-09");
-  const [form, setForm] = useState<FormValues>(EMPTY_FORM);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [events, setEvents] = useState<OrchestrationEvent[]>([]);
-  const [result, setResult] = useState<PlanResult | null>(null);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [retryable, setRetryable] = useState(true);
-  const abortRef = useRef<AbortController | null>(null);
-  const workspaceRef = useRef<HTMLDivElement>(null);
-  const formRef = useRef<HTMLDivElement>(null);
-
-  const [mode, setModeState] = useState<Mode>("user");
-  const feedRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setToday(todayIST());
-    const saved = typeof window !== "undefined" ? localStorage.getItem("occasio-mode") : null;
-    const fromUrl = new URLSearchParams(window.location.search).get("view");
-    if (fromUrl === "judge" || saved === "judge") setModeState("judge");
-  }, []);
-  const setMode = (m: Mode) => {
-    setModeState(m);
-    try {
-      localStorage.setItem("occasio-mode", m);
-    } catch {
-      /* ignore */
-    }
-  };
-  const openJudgeReplay = () => {
-    setMode("judge");
-    setTimeout(() => feedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-  };
-
-  const run = async () => {
-    const errs = validate(form, today);
-    setErrors(errs);
-    if (Object.keys(errs).length) return;
-    abortRef.current?.abort();
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    setPhase("running");
-    setEvents([]);
-    setResult(null);
-    setErrorMsg("");
-    setTimeout(() => workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-
-    try {
-      const res = await fetch("/api/plan", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        signal: ctrl.signal,
-        body: JSON.stringify({
-          eventType: form.eventType.trim(),
-          eventDate: form.eventDate,
-          budget: Number(form.budget),
-          guests: Number(form.guests),
-          currency: form.currency,
-          location: form.location.trim(),
-          durationDays: Number(form.durationDays),
-          startTime: form.startTime,
-          endTime: form.endTime,
-          preferences: form.preferences.trim(),
-          category: form.category,
-          traditions: form.traditions.trim(),
-          functions: form.functions.map((f) => ({
-            name: f.name.trim(),
-            day: Number(f.day),
-            guests: Number(f.guests) || Number(form.guests),
-            ...(f.budget ? { budget: Number(f.budget) } : {}),
-          })),
-          outstationGuests: Number(form.outstationGuests) || 0,
-          needsTransport: form.needsTransport,
-          familyRoles: form.familyRoles.trim(),
-          trackVendorPayments: form.trackVendorPayments,
-        }),
-      });
-      if (!res.ok || !res.body) {
-        const body = await res.json().catch(() => ({}));
-        if (res.status === 400 && Array.isArray(body.fields)) {
-          const fe: Record<string, string> = {};
-          for (const f of body.fields) fe[f.field.startsWith("functions") ? "functions" : f.field] = f.message;
-          setErrors(fe);
-        }
-        setRetryable(res.status !== 400);
-        throw new Error(body.error ?? `Request failed (${res.status}).`);
-      }
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = "";
-      let finished = false;
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let nl: number;
-        while ((nl = buf.indexOf("\n")) >= 0) {
-          const line = buf.slice(0, nl).trim();
-          buf = buf.slice(nl + 1);
-          if (!line) continue;
-          const ev = JSON.parse(line) as OrchestrationEvent;
-          setEvents((p) => [...p, ev]);
-          if (ev.type === "result") {
-            setResult(ev.result);
-            setPhase("done");
-            finished = true;
-          } else if (ev.type === "error") {
-            setErrorMsg(ev.message);
-            setRetryable(ev.retryable);
-            setPhase("error");
-            finished = true;
-          }
-        }
-      }
-      if (!finished) throw new Error("The connection closed before the agents finished. Please retry.");
-    } catch (err) {
-      if ((err as Error).name === "AbortError") return;
-      setErrorMsg((err as Error).message || "Something went wrong.");
-      setPhase("error");
-    }
-  };
-
-  const cancel = () => {
-    abortRef.current?.abort();
-    setPhase(events.length ? "error" : "idle");
-    setErrorMsg("Planning was cancelled. Your inputs are kept, so you can run it again.");
-    setRetryable(true);
-  };
-
-  const editInputs = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const judge = mode === "judge";
-  const stepCount = events.filter((e) => e.type !== "result").length;
-
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <a href="/" className="rounded-lg" aria-label="Occasio home">
-            <Logo size={38} tagline />
-          </a>
-          <div className="flex items-center gap-3">
-            <ModeToggle mode={mode} onChange={setMode} />
-            <a href="https://github.com/cracking-bytes/promptwars-occasio" className="hidden text-sm font-bold text-ink-2 hover:text-ink md:inline" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {judge && (
-        <div className="border-b border-mastermind/20 bg-mastermind-soft">
-          <p className="mx-auto max-w-7xl px-4 py-2 text-sm text-mastermind sm:px-6">
-            <strong>Judge view.</strong> You&apos;re seeing everything a normal user doesn&apos;t: the live agent transcript, code checks, the issue ledger and revision history.
-          </p>
-        </div>
-      )}
-
-      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:py-10">
-        {/* Left: intro + form */}
-        <div ref={formRef} className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+    <main>
+      {/* HERO */}
+      <section className="relative overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[36rem] rounded-full bg-mastermind/10 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-workhorse-bright/10 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:py-24">
           <div>
-            <h1 className="display text-[2.4rem] font-extrabold leading-[1.02] text-ink sm:text-5xl">
-              {judge ? "Plan an event. Then watch it get argued over." : "Plan any occasion, down to the last detail."}
-            </h1>
-            <p className="mt-3 max-w-prose text-[17px] text-ink-2">
-              {judge
-                ? "Three AI agents plan, build and audit the event; deterministic code checks every number; a bounded loop sends problems back until they're fixed or honestly reported."
-                : "Tell us four things. Get a timed schedule, a budget that adds up, a checklist and a risk plan, tailored to your kind of event and checked twice before you see it."}
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-sm text-ink-2">
+              <span className="size-2 rounded-full bg-validator" aria-hidden />
+              Plans that check their own work
             </p>
-          </div>
-          <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(26,28,41,.06),0_8px_24px_-12px_rgba(26,28,41,.12)] sm:p-5">
-            <EventForm values={form} onChange={setForm} onSubmit={run} onExample={(w) => { setForm(w === "wedding" ? exampleWedding(today) : exampleCollege(today)); setErrors({}); }} busy={phase === "running"} errors={errors} today={today} />
-          </div>
-        </div>
-
-        {/* Right: workspace */}
-        <div ref={workspaceRef} className="min-w-0 scroll-mt-24">
-          {phase === "idle" && (judge ? <JudgeGuide onSwitch={() => setMode("user")} /> : <UserIntro />)}
-
-          {phase !== "idle" && (
-            <div className="space-y-6">
-              {judge ? (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <StageStepper events={events} running={phase === "running"} />
-                  {phase === "running" && (
-                    <button onClick={cancel} className="no-print rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-bold hover:border-critic hover:text-critic">
-                      Cancel
-                    </button>
-                  )}
-                </div>
-              ) : (
-                phase === "running" && <UserProgress events={events} onCancel={cancel} />
-              )}
-
-              {phase === "error" && (
-                <div role="alert" className="rounded-2xl border-2 border-critic bg-critic-soft p-4">
-                  <p className="font-bold text-critic">The plan couldn&apos;t be finished.</p>
-                  <p className="mt-1 text-ink">{errorMsg}</p>
-                  <p className="mt-1 text-sm text-ink-2">No partial or unchecked plan is shown. Your inputs are still in the form.</p>
-                  {retryable && (
-                    <button onClick={run} className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-critic">
-                      Try again
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {result && phase === "done" && (
-                <>
-                  {!judge && (
-                    <div className="no-print flex flex-col items-start gap-3 rounded-2xl border border-mastermind/25 bg-gradient-to-r from-mastermind-soft to-white p-4 sm:flex-row sm:items-center">
-                      <LogoMark size={36} animate={false} />
-                      <p className="flex-1 text-[15px] text-ink">
-                        <strong>Judging this project?</strong> Replay the {stepCount} real backend steps behind this plan: what each agent did, what the code caught, and what got fixed.
-                      </p>
-                      <button onClick={openJudgeReplay} className="shrink-0 rounded-lg bg-mastermind px-4 py-2 text-sm font-bold text-white hover:bg-ink">
-                        Open Judge view
-                      </button>
-                    </div>
-                  )}
-                  <Results result={result} onEdit={editInputs} mode={mode} />
-                </>
-              )}
-
-              {judge && events.length > 0 && (
-                <div ref={feedRef} className="scroll-mt-24">
-                  <details open className="group rounded-2xl border border-line bg-paper">
-                    <summary className="cursor-pointer list-none rounded-2xl px-4 py-3 font-bold hover:bg-white">
-                      <span className="mr-2 inline-block transition-transform group-open:rotate-90" aria-hidden>
-                        ›
-                      </span>
-                      {phase === "done" ? `Agent transcript: ${stepCount} real backend events` : "Agent activity, live"}
-                    </summary>
-                    <div className="px-4 pb-4">
-                      <AgentFeed events={events} running={phase === "running"} />
-                    </div>
-                  </details>
-                </div>
-              )}
+            <h1 className="display text-5xl font-extrabold leading-[0.98] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+              Every occasion.
+              <br />
+              Every detail.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg text-ink-2 sm:text-xl">
+              Tell Occasio what you&apos;re celebrating. Get a timed schedule, a budget that adds up, a checklist and a risk plan, built for your kind of occasion and double-checked before you see it.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/plan" className="rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-white shadow-[0_12px_28px_-12px_rgba(26,28,41,.6)] transition-colors hover:bg-mastermind">
+                Start planning, it&apos;s free
+              </Link>
+              <Link href="/plan?example=wedding" className="rounded-full border border-line bg-white px-6 py-3.5 text-lg font-bold text-ink hover:border-ink">
+                Try a wedding example
+              </Link>
             </div>
-          )}
+            <p className="mt-4 text-sm text-ink-3">No sign-up. A full plan in about a minute.</p>
+          </div>
+
+          <PlanPreview />
         </div>
-      </main>
+      </section>
 
-      <Footer />
-    </div>
-  );
-}
-
-function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
-  return (
-    <div role="radiogroup" aria-label="View mode" className="flex rounded-full border border-line bg-paper p-0.5 text-sm font-bold">
-      {(["user", "judge"] as const).map((m) => (
-        <button
-          key={m}
-          role="radio"
-          aria-checked={mode === m}
-          onClick={() => onChange(m)}
-          className={`rounded-full px-3 py-1.5 transition-colors ${mode === m ? (m === "judge" ? "bg-mastermind text-white" : "bg-ink text-white") : "text-ink-2 hover:text-ink"}`}
-          title={m === "judge" ? "See the agents, code checks and revisions behind each plan" : "Plan an event as a regular user"}
-        >
-          {m === "user" ? "User" : "Judge"}
-          <span className="hidden sm:inline">{m === "user" ? " view" : " view"}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** User-facing progress: real events, translated into plain language. No transcript, no fake ETA. */
-function UserProgress({ events, onCancel }: { events: OrchestrationEvent[]; onCancel: () => void }) {
-  const stages = new Set(events.filter((e) => e.type === "stage").map((e) => (e as { stage: string }).stage));
-  const found = events
-    .filter((e) => e.type === "findings" || e.type === "review")
-    .reduce((n, e) => n + (e.type === "findings" ? e.findings.filter((f) => f.severity !== "minor").length : e.type === "review" ? e.issues.length : 0), 0);
-  const revisions = events.filter((e) => e.type === "revision").length;
-  const tasks = events.find((e) => e.type === "tasks") as { tasks: unknown[] } | undefined;
-  const steps = [
-    { key: "plan", label: "Understanding your occasion", done: stages.has("execute"), note: tasks ? `${tasks.tasks.length} planning tasks set` : "" },
-    { key: "execute", label: "Drafting your schedule, budget and checklist", done: stages.has("check"), note: "" },
-    { key: "check", label: "Checking every number and timing", done: stages.has("revise") || stages.has("final") || events.filter((e) => e.type === "review").length > 0, note: found ? `${found} things to improve so far` : "" },
-    { key: "revise", label: "Fixing what we found", done: stages.has("final"), note: revisions ? `${revisions} round${revisions > 1 ? "s" : ""} of fixes` : "only if needed" },
-  ];
-  const current = steps.findIndex((s) => !s.done);
-  return (
-    <div className="rise-in rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_-12px_rgba(26,28,41,.18)]" aria-live="polite">
-      <div className="flex items-center gap-4">
-        <span className="relative">
-          <LogoMark size={52} />
-        </span>
-        <div className="flex-1">
-          <p className="display text-2xl font-bold">Planning your event…</p>
-          <p className="text-ink-2">Usually under a minute. Each step below updates as it actually happens.</p>
-        </div>
-        <button onClick={onCancel} className="rounded-lg border border-line px-3 py-1.5 text-sm font-bold hover:border-critic hover:text-critic">
-          Cancel
-        </button>
-      </div>
-      <ol className="mt-5 space-y-3">
-        {steps.map((s, i) => {
-          const active = i === current;
-          return (
-            <li key={s.key} className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold ${s.done ? "bg-validator text-white" : active ? "border-2 border-ink text-ink" : "border border-line text-ink-3"}`}
-              >
-                {s.done ? "✓" : active ? <span className="pulse-dot">●</span> : i + 1}
-              </span>
-              <span className={`flex-1 ${s.done ? "text-ink" : active ? "font-bold text-ink" : "text-ink-3"}`}>
-                {s.label}
-                <span className="sr-only">{s.done ? " (done)" : active ? " (in progress)" : ""}</span>
-              </span>
-              {s.note && <span className="text-sm text-ink-3">{s.note}</span>}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
-
-function UserIntro() {
-  const occasions = [
-    { t: "Weddings", d: "Functions across days, family roles, guest stay and travel, vendor advances" },
-    { t: "College fests and workshops", d: "Registration, judging, AV, volunteers and sessions" },
-    { t: "Birthdays and celebrations", d: "The big moment, food, decor and return gifts" },
-    { t: "Corporate and community", d: "Agendas, permissions, crowd flow and contingencies" },
-  ];
-  const promises = [
-    { t: "Adds up, always", d: "Every total, reserve and deadline is recalculated by code, not guessed." },
-    { t: "Checked before you see it", d: "A dedicated reviewer looks for clashes, overspending and forgotten items, and gets them fixed." },
-    { t: "Honest about trade-offs", d: "If something can't be solved within your budget, we tell you plainly." },
-  ];
-  return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl border border-line bg-white p-6 sm:p-8">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <LogoMark size={120} />
+      {/* OCCASIONS */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="display text-3xl font-extrabold leading-tight sm:text-4xl">Every occasion. Every detail.</p>
-            <p className="mt-2 max-w-md text-ink-2">From a 30-guest birthday to a 3-day wedding with five functions, Occasio plans around what your occasion actually needs.</p>
+            <h2 className="display text-3xl font-extrabold sm:text-4xl">Built for the way you celebrate</h2>
+            <p className="mt-2 max-w-2xl text-lg text-ink-2">Each occasion has its own planning know-how. A wedding isn&apos;t a fest, and Occasio doesn&apos;t plan it like one.</p>
+          </div>
+          <Link href="/occasions" className="font-bold text-mastermind hover:underline">
+            Explore occasions
+          </Link>
+        </div>
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {OCCASIONS.map((o) => (
+            <li key={o.id}>
+              <Link href={`/plan?occasion=${o.id}`} className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-[0_16px_32px_-20px_rgba(26,28,41,.35)]">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mastermind-soft text-mastermind transition-colors group-hover:bg-mastermind group-hover:text-white">
+                  <OccasionIcon id={o.id} size={26} />
+                </span>
+                <span className="flex-1">
+                  <span className="display block text-lg font-bold">{PROFILES[o.id].label}</span>
+                  <span className="block text-ink-2">{o.blurb}</span>
+                </span>
+                <span aria-hidden className="text-xl text-ink-3 transition-transform group-hover:translate-x-1">
+                  ›
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* HOW */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <h2 className="display text-3xl font-extrabold sm:text-4xl">Three planners. One checked plan.</h2>
+        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+          {[
+            { c: "bg-mastermind", n: "Mastermind", t: "Breaks it down", d: "Turns your occasion into a short list of planning tasks and works out what has to happen first." },
+            { c: "bg-workhorse-bright", n: "Workhorse", t: "Builds the plan", d: "Writes the schedule, splits the budget with a reserve, dates every checklist item and lists the risks." },
+            { c: "bg-critic", n: "Devil's Advocate", t: "Finds the problems", d: "Looks for clashes, overspending and anything you'd forget, then sends the work back until it's fixed." },
+          ].map((s) => (
+            <div key={s.n} className="rounded-3xl border border-line bg-white p-6">
+              <span className={`display grid size-11 place-items-center rounded-full ${s.c} text-lg font-bold text-white`}>{s.n[0]}</span>
+              <p className="mt-4 text-sm font-bold text-ink-3">{s.n}</p>
+              <p className="display text-2xl font-bold">{s.t}</p>
+              <p className="mt-2 text-ink-2">{s.d}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-col gap-3 rounded-3xl border border-dashed border-validator bg-validator-soft/60 p-6 sm:flex-row sm:items-center">
+          <span className="display grid size-11 shrink-0 place-items-center rounded-full bg-validator text-lg font-bold text-white">✓</span>
+          <p className="flex-1 text-ink">
+            <strong>Then code checks every number.</strong> Totals, reserves, overlapping timings, deadlines and per-function budgets are recalculated by rules, not guessed by AI.
+          </p>
+          <Link href="/how-it-works" className="shrink-0 font-bold text-validator hover:underline">
+            How it works
+          </Link>
+        </div>
+      </section>
+
+      {/* WHAT YOU GET */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <h2 className="display text-3xl font-extrabold sm:text-4xl">Everything you need to run the day</h2>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { t: "Budget", q: "Can I afford this?", d: "Itemised estimates with their reasoning, a contingency reserve, a function-wise split and vendor advances." },
+            { t: "Schedule", q: "What happens when?", d: "A day-by-day timeline with real dates, setup and changeover time, and no clashes." },
+            { t: "Checklist", q: "What do I prepare?", d: "Tasks with owners, priorities and due dates counted back from your event. Tick them off as you go." },
+            { t: "Risks", q: "What could go wrong?", d: "Event-specific risks with a plan B, plus every assumption we made, out in the open." },
+          ].map((f) => (
+            <div key={f.t} className="rounded-3xl bg-white p-6 ring-1 ring-line">
+              <p className="display text-2xl font-bold">{f.t}</p>
+              <p className="font-bold text-mastermind">{f.q}</p>
+              <p className="mt-2 text-ink-2">{f.d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* WEDDING SPOTLIGHT */}
+      <section className="px-4 py-14 sm:px-6">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#1d1a3f] p-8 text-white sm:p-12">
+          <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-critic/30 blur-3xl" />
+          <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
+            <div>
+              <p className="font-bold text-workhorse-bright">Spotlight</p>
+              <h2 className="display mt-1 text-4xl font-extrabold sm:text-5xl">Indian weddings, function by function</h2>
+              <p className="mt-4 max-w-lg text-lg text-white/75">
+                Five functions over three days, a different guest count for each, family members with their own jobs, out-of-town guests to house and move, and vendors who want advances. Occasio keeps all of it in one plan.
+              </p>
+              <Link href="/plan?example=wedding" className="mt-8 inline-block rounded-full bg-white px-6 py-3 font-bold text-ink hover:bg-workhorse-soft">
+                Plan the example wedding
+              </Link>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[
+                ["Function-wise budgets", "Mehendi, Sangeet, Pheras: each with its own spend, checked by code"],
+                ["Multi-day timeline", "Real dates, changeover time, no venue double-booked"],
+                ["Family responsibilities", "Tasks assigned to the people you name"],
+                ["Stay and transport", "Room blocks, pickups and shuttles for outstation guests"],
+                ["Vendor payments", "What's due at booking, what's left to pay"],
+                ["Your traditions first", "We follow what you describe and never plan dowry"],
+              ].map(([t, d]) => (
+                <li key={t} className="rounded-2xl bg-white/[.06] p-4 ring-1 ring-white/10">
+                  <p className="font-bold">{t}</p>
+                  <p className="mt-1 text-sm text-white/65">{d}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </div>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {occasions.map((o) => (
-          <li key={o.t} className="rounded-2xl border border-line bg-white p-4">
-            <p className="display text-lg font-bold">{o.t}</p>
-            <p className="mt-0.5 text-[15px] text-ink-2">{o.d}</p>
-          </li>
-        ))}
-      </ul>
-      <ul className="space-y-3">
-        {promises.map((p) => (
-          <li key={p.t} className="flex gap-3">
-            <span aria-hidden className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-validator text-xs font-bold text-white">
-              ✓
-            </span>
-            <span>
-              <span className="font-bold">{p.t}.</span> <span className="text-ink-2">{p.d}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+      </section>
+
+      {/* HONEST VERDICTS */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div>
+            <h2 className="display text-3xl font-extrabold sm:text-4xl">An honest verdict on every plan</h2>
+            <p className="mt-3 text-lg text-ink-2">We don&apos;t tell you everything is fine when it isn&apos;t. Each plan ends with one of three outcomes, decided by what&apos;s actually left unresolved.</p>
+          </div>
+          <ul className="space-y-3">
+            {[
+              { i: "✓", t: "Validated", d: "Every check passed and the reviewer had nothing left to raise.", c: "border-validator text-validator bg-validator-soft" },
+              { i: "≈", t: "Feasible with compromises", d: "No real problems left; small trade-offs are listed so you can decide.", c: "border-workhorse-bright text-workhorse bg-workhorse-soft" },
+              { i: "!", t: "Unresolved constraints", d: "Something couldn't be solved within your numbers, and we name it.", c: "border-critic text-critic bg-critic-soft" },
+            ].map((v) => (
+              <li key={v.t} className={`flex items-start gap-4 rounded-2xl border-2 p-4 ${v.c}`}>
+                <span className="display text-2xl font-extrabold" aria-hidden>
+                  {v.i}
+                </span>
+                <span>
+                  <span className="display block text-lg font-bold">{v.t}</span>
+                  <span className="block text-ink">{v.d}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+        <h2 className="display text-center text-3xl font-extrabold sm:text-4xl">Questions</h2>
+        <div className="mt-8 divide-y divide-line rounded-3xl border border-line bg-white">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
+                {f.q}
+                <span aria-hidden className="text-xl text-ink-3 transition-transform group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-2 text-ink-2">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-4 pb-6 pt-8 sm:px-6">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 rounded-[2rem] bg-white p-10 text-center ring-1 ring-line">
+          <LogoMark size={72} />
+          <h2 className="display text-3xl font-extrabold sm:text-4xl">Your next occasion, planned properly</h2>
+          <Link href="/plan" className="rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-white hover:bg-mastermind">
+            Start planning
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }
 
-function JudgeGuide({ onSwitch }: { onSwitch: () => void }) {
-  const trio = [
-    { a: AGENTS.mastermind, says: "Breaks the event into 5–9 dependency-ordered tasks using the selected Event Intelligence Profile." },
-    { a: AGENTS.workhorse, says: "Executes the tasks into a structured plan, every item tagged with its task and function." },
-    { a: AGENTS.critic, says: "Audits against your inputs and the profile, receiving the code findings as facts it can't dispute." },
-    { a: AGENTS.validator, says: "15 deterministic rules: arithmetic, overlaps, deadlines, per-function days and budgets, advances, prohibited items." },
-  ];
+/** Illustrative product preview (static, labelled as an example). */
+function PlanPreview() {
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-mastermind/25 bg-white p-6">
-        <p className="display text-2xl font-extrabold">How to evaluate Occasio in 2 minutes</p>
-        <ol className="mt-4 space-y-3 text-[15px]">
-          <li className="flex gap-3">
-            <span className="display grid size-7 shrink-0 place-items-center rounded-full bg-ink font-bold text-white">1</span>
-            <span>
-              <strong>Experience it as a user.</strong> Switch to{" "}
-              <button onClick={onSwitch} className="font-bold text-mastermind underline underline-offset-4">
-                User view
-              </button>
-              , load the Indian wedding example and plan it. You&apos;ll see only what an organiser sees.
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <span className="display grid size-7 shrink-0 place-items-center rounded-full bg-ink font-bold text-white">2</span>
-            <span>
-              <strong>Open Judge view on the same result.</strong> The full transcript of real backend events replays: tasks assigned, code findings, critic issues, targeted revisions.
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <span className="display grid size-7 shrink-0 place-items-center rounded-full bg-ink font-bold text-white">3</span>
-            <span>
-              <strong>Check the Audit tab.</strong> Every issue is labelled code-verified or AI judgement, with evidence, the fix requested and the round it was resolved. The verdict is computed in code.
-            </span>
-          </li>
-        </ol>
-        <p className="mt-4 text-sm text-ink-3">Or stay here and run a plan to watch the agents live.</p>
-      </div>
-      <ol className="space-y-3">
-        {trio.map(({ a, says }) => (
-          <li key={a.name} className={`flex gap-4 rounded-2xl border-l-4 ${a.ring} bg-white p-4`}>
-            <span aria-hidden className={`display grid size-11 shrink-0 place-items-center rounded-full ${a.bg} text-lg font-bold text-white`}>
-              {a.initial}
-            </span>
-            <div>
-              <p className="display text-xl font-bold">{a.name}</p>
-              <p className="text-ink-2">{says}</p>
+    <div className="relative mb-10 sm:mb-20" aria-label="Example of an Occasio plan">
+      <div className="rotate-[1.5deg] rounded-3xl border border-line bg-white p-5 shadow-[0_40px_80px_-40px_rgba(26,28,41,.45)]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm text-ink-3">Example plan</span>
+          <span className="stamp display rounded-lg border-[3px] border-workhorse-bright px-2.5 py-0.5 text-sm font-extrabold text-workhorse">≈ Feasible with compromises</span>
+        </div>
+        <p className="display mt-3 text-2xl font-bold">Riya &amp; Kabir&apos;s wedding</p>
+        <p className="text-sm text-ink-2">3 days · 350 guests · Jaipur</p>
+        <div className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line text-sm">
+          {[
+            ["Planned", "₹23.4L"],
+            ["Reserve", "₹2L"],
+            ["Fixed", "4 issues"],
+          ].map(([k, v]) => (
+            <div key={k} className="bg-white px-3 py-2">
+              <p className="text-ink-3">{k}</p>
+              <p className="display text-lg font-bold">{v}</p>
             </div>
-          </li>
-        ))}
-      </ol>
-      <div className="rounded-2xl border border-dashed border-validator bg-validator-soft/60 p-4 text-[15px]">
-        <p className="font-bold text-validator">The loop, bounded and honest</p>
-        <p className="mt-1 text-ink">
-          Issues go into a ledger. Workhorse revises only the flagged tasks plus their dependents, then the whole plan is re-validated, with at most 2 rounds and at most 7 model calls. Anything still open is reported as <em>Unresolved constraints</em>, never hidden.
-        </p>
+          ))}
+        </div>
+        <div className="mt-4 flex h-2.5 overflow-hidden rounded-full" aria-hidden>
+          <span className="bg-mastermind" style={{ width: "50%" }} />
+          <span className="bg-workhorse-bright" style={{ width: "24%" }} />
+          <span className="bg-validator" style={{ width: "10%" }} />
+          <span className="bg-critic" style={{ width: "8%" }} />
+          <span className="bg-line" style={{ width: "8%" }} />
+        </div>
+        <ol className="mt-4 space-y-2 text-sm">
+          {[
+            ["Day 1", "16:00", "Mehendi", "Lawn"],
+            ["Day 2", "19:00", "Sangeet", "Banquet hall"],
+            ["Day 3", "07:30", "Pheras", "Mandap"],
+          ].map(([d, t, f, v]) => (
+            <li key={f} className="flex items-center gap-3 rounded-xl bg-paper px-3 py-2">
+              <span className="w-12 font-bold text-ink-3">{d}</span>
+              <span className="w-12 tabular-nums font-bold">{t}</span>
+              <span className="rounded bg-workhorse-soft px-1.5 py-0.5 text-xs font-bold text-workhorse">{f}</span>
+              <span className="text-ink-2">{v}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="absolute -bottom-20 right-2 hidden max-w-[17rem] -rotate-2 rounded-2xl border border-line bg-white p-3 text-sm shadow-[0_20px_40px_-24px_rgba(26,28,41,.5)] sm:block">
+        <p className="font-bold text-critic">Devil&apos;s Advocate</p>
+        <p className="text-ink-2">Sangeet ends at 23:00 but pheras start at 07:30. Move setup to the night before.</p>
+        <p className="mt-1 font-bold text-validator">✓ Fixed in round 2</p>
       </div>
     </div>
   );
