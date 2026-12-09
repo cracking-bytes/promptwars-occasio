@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fireworks, Marquee, Reveal, SpotlightGroup, WordReveal } from "@/components/fx";
-import { LogoMark } from "@/components/Logo";
+import { LogoAnimated } from "@/components/Logo";
+import { IntroSplash } from "@/components/IntroSplash";
 import { OccasionIcon } from "@/components/OccasionIcon";
 import { PROFILES, type ProfileId } from "@/lib/profiles";
 
@@ -39,6 +40,7 @@ const FAQ = [
 export default function Home() {
   return (
     <main>
+      <IntroSplash />
       {/* HERO */}
       <section className="relative isolate overflow-hidden">
         <div aria-hidden className="night-grid absolute inset-0 -z-10" />
@@ -47,7 +49,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-24">
           <div>
             <Reveal y={10}>
-              <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white/60 px-3 py-1.5 text-sm text-ink-2 backdrop-blur">
+              <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3 py-1.5 text-sm text-ink-2">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-validator opacity-60 motion-reduce:hidden" />
                   <span className="relative inline-flex size-2 rounded-full bg-validator" />
@@ -72,7 +74,7 @@ export default function Home() {
                     ›
                   </span>
                 </Link>
-                <Link href="/plan?example=wedding" className="rounded-full border border-line bg-white/50 px-6 py-3.5 text-lg font-bold backdrop-blur transition-colors hover:border-ink-3">
+                <Link href="/plan?example=wedding" className="rounded-full border border-line bg-white/80 px-6 py-3.5 text-lg font-bold transition-colors hover:border-ink-3">
                   Plan a 3-day wedding
                 </Link>
               </div>
@@ -86,7 +88,7 @@ export default function Home() {
         </div>
 
         {/* occasions marquee */}
-        <div className="border-y border-line bg-white/40 py-4 backdrop-blur">
+        <div className="border-y border-line bg-white/70 py-4">
           <Marquee
             items={[
               "Indian weddings",
@@ -329,7 +331,7 @@ export default function Home() {
       {/* CTA */}
       <section className="px-4 pb-6 pt-8 sm:px-6">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 rounded-[2rem] bg-white p-10 text-center ring-1 ring-line">
-          <LogoMark size={72} />
+          <LogoAnimated width={320} />
           <h2 className="display text-3xl font-extrabold sm:text-4xl">Your next occasion, planned properly</h2>
           <Link href="/plan" className="rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-white hover:bg-mastermind">
             Start planning
@@ -344,7 +346,7 @@ export default function Home() {
 function PlanPreview() {
   return (
     <div className="relative mb-10 sm:mb-20" aria-label="Example of an Occasio plan">
-      <div className="rounded-3xl border border-line bg-white/80 p-5 shadow-[0_0_0_1px_rgba(255,255,255,.04),0_40px_100px_-30px_rgba(157,155,255,.45)] backdrop-blur-xl">
+      <div className="rounded-3xl border border-line bg-white p-5 shadow-[0_0_0_1px_rgba(255,255,255,.04),0_40px_100px_-30px_rgba(157,155,255,.45)]">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm text-ink-3">Example plan</span>
           <span className="stamp display rounded-lg border-[3px] border-workhorse-bright px-2.5 py-0.5 text-sm font-extrabold text-workhorse">≈ Feasible with compromises</span>

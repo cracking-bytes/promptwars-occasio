@@ -26,7 +26,7 @@ export function Fireworks({ className = "", intensity = 1 }: { className?: strin
     if (!ctx) return;
     let w = 0;
     let h = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // cap for perf
+    const dpr = 1; // sparks are soft dots: 1x is visually identical and far cheaper
     const resize = () => {
       const r = canvas.getBoundingClientRect();
       w = r.width;
@@ -55,7 +55,7 @@ export function Fireworks({ className = "", intensity = 1 }: { className?: strin
       rockets.push({ x: tx + (Math.random() - 0.5) * 40, y: h + 10, vy: -(h * 0.0011 + Math.random() * 0.25), tx, ty, c });
     };
     const burst = (x: number, y: number, c: string) => {
-      const n = 46 + Math.floor(Math.random() * 20);
+      const n = 30 + Math.floor(Math.random() * 12);
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + Math.random() * 0.2;
         const sp = 0.05 + Math.random() * 0.11;
@@ -72,7 +72,7 @@ export function Fireworks({ className = "", intensity = 1 }: { className?: strin
       ctx.globalCompositeOperation = "lighter";
 
       nextLaunch -= dt;
-      if (nextLaunch <= 0 && rockets.length < 3) {
+      if (nextLaunch <= 0 && rockets.length < 2 && sparks.length < 160) {
         launch();
         nextLaunch = (1400 + Math.random() * 1600) / intensity;
       }
@@ -101,14 +101,8 @@ export function Fireworks({ className = "", intensity = 1 }: { className?: strin
         s.y += s.vy * dt;
         const a = Math.max(0, 1 - s.life / s.max);
         ctx.fillStyle = s.c;
-        ctx.globalAlpha = a * 0.18; // soft halo (cheaper than shadowBlur)
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2);
-        ctx.fill();
         ctx.globalAlpha = a;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2); // squares at this size read as dots, no path cost
       }
       ctx.globalAlpha = 1;
       if (visible) raf = requestAnimationFrame(tick);

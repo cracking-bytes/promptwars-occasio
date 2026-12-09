@@ -125,3 +125,19 @@ input, select, textarea { font: inherit; }
 @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 .marquee { animation: marquee 38s linear infinite; }
 .marquee:hover { animation-play-state: paused; }
+
+/* ---------- Custom cursor (fine pointers only; added by <Cursor/>) ---------- */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input:not([type="checkbox"]):not([type="radio"]),
+html.has-cursor textarea { cursor: text !important; }
+.cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; will-change: transform; }
+.cursor-dot { width: 7px; height: 7px; border-radius: 999px; background: #ee7276; box-shadow: 0 0 10px rgba(238,114,118,.8); transition: opacity .2s, width .2s, height .2s; }
+.cursor-ring { width: 32px; height: 32px; border: 1.5px solid rgba(157,155,255,.75); border-radius: 999px; transition: opacity .2s, border-color .2s, background-color .2s; mix-blend-mode: normal; }
+.cursor-ring[data-state="lock"] { border-color: #ee7276; background: rgba(238,114,118,.07); }
+.cursor-dot[data-state="lock"] { width: 5px; height: 5px; }
+.cursor-ring[data-state="text"], .cursor-dot[data-state="text"] { opacity: 0 !important; }
+.cursor-spark { position: fixed; z-index: 9999; width: 5px; height: 5px; border-radius: 999px; pointer-events: none; }
+@media (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+
+@keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.08) } }
+.breathe { animation: breathe 1.8s ease-in-out infinite; }

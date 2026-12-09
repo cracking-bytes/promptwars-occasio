@@ -237,7 +237,7 @@ function Planner() {
             <>
               {!judge && (
                 <div className="no-print flex flex-col items-start gap-3 rounded-2xl border border-mastermind/25 bg-gradient-to-r from-mastermind-soft to-white p-4 sm:flex-row sm:items-center">
-                  <LogoMark size={36} animate={false} />
+                  <LogoMark size={36} />
                   <p className="flex-1 text-[15px] text-ink">
                     <strong>Curious how this was made?</strong> Replay the {stepCount} real backend steps: what each planner did, what the checks caught, and what got fixed.
                   </p>
@@ -290,7 +290,7 @@ function UserProgress({ events, onCancel }: { events: OrchestrationEvent[]; onCa
     <div className="rise-in rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_-12px_rgba(26,28,41,.18)]" aria-live="polite">
       <div className="flex items-center gap-4">
         <span className="relative">
-          <LogoMark size={52} />
+          <LogoMark size={52} className="breathe" />
         </span>
         <div className="flex-1">
           <p className="display text-2xl font-bold">Planning your event…</p>
