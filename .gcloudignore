@@ -10,3 +10,4 @@ docs/runs
 .claude
 tests
 scripts
+.next-verify

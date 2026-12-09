@@ -3,11 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { EventForm, EMPTY_FORM, exampleCollege, exampleWedding, type FormValues } from "@/components/EventForm";
 import { AgentFeed, AGENTS, StageStepper } from "@/components/AgentFeed";
-import { Results } from "@/components/Results";
+import dynamic from "next/dynamic";
 import { Logo, LogoMark } from "@/components/Logo";
 import { Footer } from "@/components/Footer";
 import type { OrchestrationEvent, PlanResult } from "@/lib/schemas";
 import { todayIST } from "@/lib/today";
+
+// Results (with Recharts) is only needed once a plan exists: keep it out of the initial bundle.
+const Results = dynamic(() => import("@/components/Results").then((m) => m.Results), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-white" aria-label="Loading your plan" />,
+});
 
 type Phase = "idle" | "running" | "done" | "error";
 export type Mode = "user" | "judge";
