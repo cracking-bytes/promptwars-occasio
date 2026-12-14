@@ -164,13 +164,13 @@ export function Footer() {
   const head = "display mb-4 text-[15px] font-bold text-white";
   const link = "text-[15px] text-white/60 transition-colors hover:text-white";
   return (
-    <footer className="no-print relative mt-10 overflow-hidden text-white/80" style={{ background: `linear-gradient(to bottom, transparent 0, transparent 480px, ${BASE} 480px)` }}>
+    <footer className="no-print relative mt-10 overflow-hidden text-white/80" style={{ background: FOOTER_ART === "image" ? BASE : `linear-gradient(to bottom, transparent 0, transparent 480px, ${BASE} 480px)` }}>
       {FOOTER_ART === "image" ? (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/footer-campfire.webp" alt="" width={2048} height={711} loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_70%]" />
+          <img src="/footer-campfire.webp" alt="" width={2048} height={711} loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_62%]" />
           {/* blend into the page above and the footer base below */}
-          <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, #0f0d24 0%, rgba(15,13,36,.55) 16%, rgba(15,13,36,0) 34%, rgba(12,10,31,0) 58%, ${BASE} 92%)` }} />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, #0f0d24 0%, rgba(15,13,36,.35) 14%, rgba(12,10,31,.25) 30%, rgba(12,10,31,.6) 55%, rgba(12,10,31,.82) 100%)` }} />
         </div>
       ) : (
         <>
@@ -179,7 +179,7 @@ export function Footer() {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-[0.08] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
         </>
       )}
-      <div className="relative mx-auto max-w-7xl px-6 pt-[360px] sm:pt-[420px]">
+      <div className={`relative mx-auto max-w-7xl px-6 ${FOOTER_ART === "image" ? "pt-[220px] sm:pt-[280px]" : "pt-[360px] sm:pt-[420px]"}`}>
         <div className="flex flex-col items-start justify-between gap-5 pb-10 sm:flex-row sm:items-end">
           <div>
             <p className="display text-3xl font-extrabold text-white sm:text-4xl">Got an occasion coming up?</p>
