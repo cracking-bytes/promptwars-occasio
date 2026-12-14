@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Bricolage_Grotesque, Atkinson_Hyperlegible } from "next/font/google";
+import { Kalnia, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Cursor } from "@/components/Cursor";
 
 
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
-const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-atkinson", display: "swap" });
+// Display: Kalnia, a variable serif with width + weight axes (headings "unfold" along them on load).
+// Body: Schibsted Grotesk, a sturdy editorial grotesque.
+const kalnia = Kalnia({ subsets: ["latin"], axes: ["wdth"], variable: "--font-kalnia", display: "swap" });
+const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Occasio — Every occasion. Every detail.",
@@ -20,8 +22,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Reading request headers renders pages per request, so each response carries a fresh CSP nonce (set in middleware.ts).
   await headers();
   return (
-    <html lang="en" className={`${bricolage.variable} ${atkinson.variable}`}>
+    <html lang="en" className={`${kalnia.variable} ${schibsted.variable}`}>
       <body className="flex min-h-screen flex-col">
+        <noscript>
+          <style>{".unfold-wait .ch, .soft-wait { opacity: 1 !important; }"}</style>
+        </noscript>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
           Skip to content
         </a>

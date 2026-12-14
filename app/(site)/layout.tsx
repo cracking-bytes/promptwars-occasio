@@ -8,9 +8,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <div id="main" className="flex-1">
         {children}
       </div>
-      <div className="theme-day">
-        <Footer />
-      </div>
+      <Footer />
     </div>
   );
 }

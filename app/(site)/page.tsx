@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Fireworks, Marquee, Reveal, SpotlightGroup, WordReveal } from "@/components/fx";
-import { LogoAnimated } from "@/components/Logo";
-import { IntroSplash } from "@/components/IntroSplash";
+import { Marquee, SpotlightGroup } from "@/components/fx";
+import { HeroWaves } from "@/components/HeroWaves";
+import { Soft, Unfold } from "@/components/Type";
 import { OccasionIcon } from "@/components/OccasionIcon";
 import { PROFILES, type ProfileId } from "@/lib/profiles";
 
@@ -20,8 +20,8 @@ const FAQ = [
     a: "A chatbot writes one draft and stops. Occasio splits the job across three planners. One of them only looks for mistakes, and code recalculates every total, timing and deadline. Problems go back to be fixed before you see the plan.",
   },
   {
-    q: "Are the costs real quotes?",
-    a: "No. They're planning estimates, each shown with how it was worked out (for example ₹180 a plate × 400 guests). Use them to set your budget split, then get quotes from vendors.",
+    q: "Are the prices real quotes?",
+    a: "No. Where Occasio has a published listing (a caterer's per-plate price, a product's store price) it uses it and links to the source, with the date it was checked. Everything else is marked as an AI estimate. Only a vendor can give you a quote, and you can record it on the plan when you get one.",
   },
   {
     q: "What if my budget is too small?",
@@ -37,75 +37,57 @@ const FAQ = [
   },
 ];
 
+const btnPrimary =
+  "inline-flex items-center rounded-full bg-[linear-gradient(100deg,#ffd9a8,#ff8fbf_55%,#9db7ff)] px-6 py-3 text-base font-bold sm:px-7 sm:py-3.5 sm:text-lg text-[#1a1530] shadow-[0_14px_40px_-14px_rgba(255,95,162,.9)] transition-transform hover:-translate-y-0.5";
+const btnGhost = "inline-flex items-center rounded-full px-5 py-3 text-base font-semibold sm:px-6 sm:py-3.5 sm:text-lg text-ink ring-1 ring-white/25 backdrop-blur-sm transition-colors hover:bg-white/10";
+
 export default function Home() {
   return (
-    <main>
-      <IntroSplash />
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden">
-        <div aria-hidden className="night-grid absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute left-1/2 top-[-20%] -z-10 h-[38rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(91,157,255,.3),transparent)]" />
-        <Fireworks className="absolute inset-0 -z-10 h-full w-full opacity-90" />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-24">
-          <div>
-            <Reveal y={10}>
-              <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3 py-1.5 text-sm text-ink-2">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-validator opacity-60 motion-reduce:hidden" />
-                  <span className="relative inline-flex size-2 rounded-full bg-validator" />
-                </span>
-                New in 2.0: real prices, real products, real vendors
-              </p>
-            </Reveal>
-            <h1 className="display text-[3.4rem] font-extrabold leading-[0.95] tracking-tight sm:text-7xl lg:text-[5.6rem]">
-              <WordReveal text="Every occasion." className="block" />
-              <WordReveal text="Every detail." className="text-glow block" delay={0.25} />
-            </h1>
-            <Reveal delay={0.5}>
-              <p className="mt-7 max-w-xl text-lg text-ink-2 sm:text-xl">
+    <main className="[--color-white:#ffffff]">
+      {/* HERO: the ribbons are the festival lights; type unfolds over them once, on load */}
+      <section className="relative isolate -mt-[76px] flex min-h-[100svh] flex-col overflow-hidden bg-[#0d0b1e]">
+        <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(80%_60%_at_60%_85%,rgba(255,95,162,.22),transparent_70%),radial-gradient(60%_50%_at_15%_90%,rgba(91,140,255,.2),transparent_70%)]" />
+        <HeroWaves className="!absolute inset-0 -z-10" />
+        {/* keeps the headline readable where the ribbons rise */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(13,11,30,.55)_0%,rgba(13,11,30,.1)_45%,rgba(13,11,30,0)_70%,rgba(13,11,30,.7)_100%)]" />
+
+        <div className="mx-auto w-full max-w-7xl flex-1 px-5 pb-[14svh] pt-[max(7.5rem,15svh)] sm:px-8">
+          <Soft onLoad delay={80}>
+            <Link href="/plan?example=wedding" className="inline-flex items-center gap-2.5 rounded-full bg-white/[.07] py-1.5 pl-1.5 pr-4 text-sm text-ink-2 ring-1 ring-white/15 backdrop-blur-sm transition-colors hover:text-ink">
+              <span className="rounded-full bg-[#ffd9a8] px-2 py-0.5 text-xs font-extrabold text-[#1a1530]">2.0</span>
+              Real prices, real products, real vendors
+            </Link>
+          </Soft>
+          <h1 className="display mt-6 text-[clamp(2.9rem,min(9.5vw,12.5svh),8.4rem)] font-semibold leading-[0.9] tracking-[-0.025em] text-[#f5f1ff]">
+            <Unfold as="span" onLoad delay={150} text="Every occasion." className="block" />
+            <Unfold as="span" onLoad delay={520} text="Every detail." className="block text-[#ffd9a8]" />
+          </h1>
+          <div className="mt-10 flex flex-col gap-7 rounded-[1.75rem] bg-[#0d0b1e]/50 p-5 ring-1 ring-white/10 backdrop-blur-2xl sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+            <Soft onLoad delay={900}>
+              <p className="max-w-[46ch] leading-relaxed text-[#ddd8f2] sm:text-xl">
                 Tell Occasio what you&apos;re celebrating. Three AI planners build the schedule, the budget, the checklist and the hampers, argue over every detail, and hand you a plan that actually adds up.
               </p>
-            </Reveal>
-            <Reveal delay={0.65}>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Link href="/plan" className="group relative rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-paper shadow-[0_0_0_1px_rgba(255,255,255,.1),0_18px_40px_-12px_rgba(91,157,255,.65)] transition-transform hover:-translate-y-0.5">
-                  Start planning, free
-                  <span aria-hidden className="ml-2 inline-block transition-transform group-hover:translate-x-1">
-                    ›
-                  </span>
-                </Link>
-                <Link href="/plan?example=wedding" className="rounded-full border border-line bg-white/80 px-6 py-3.5 text-lg font-bold transition-colors hover:border-ink-3">
+            </Soft>
+            <Soft onLoad delay={1050} className="flex shrink-0 flex-col items-start gap-3 lg:items-end">
+              <div className="flex flex-wrap gap-3">
+                <Link href="/plan?example=wedding" className={btnGhost}>
                   Plan a 3-day wedding
                 </Link>
+                <Link href="/plan" className={btnPrimary}>
+                  Start planning, free
+                </Link>
               </div>
-              <p className="mt-5 text-sm text-ink-3">No sign-up. A checked plan in about a minute.</p>
-            </Reveal>
+              <p className="text-sm text-ink-3">No sign-up. A checked plan in about a minute.</p>
+            </Soft>
           </div>
-
-          <Reveal delay={0.35} y={40}>
-            <PlanPreview />
-          </Reveal>
         </div>
 
-        {/* occasions marquee */}
-        <div className="border-y border-line bg-white/70 py-4">
+        {/* occasions marquee, riding the bottom edge of the light */}
+        <div className="relative border-t border-white/10 bg-[#0d0b1e]/40 py-4 backdrop-blur-md">
           <Marquee
-            items={[
-              "Indian weddings",
-              "Mehendi & Sangeet",
-              "College tech fests",
-              "Birthday parties",
-              "Corporate offsites",
-              "Ganesh utsav",
-              "Anniversaries",
-              "Hackathons",
-              "Baby showers",
-              "Product launches",
-              "Receptions",
-              "Workshops",
-            ].map((t) => (
-              <span key={t} className="display flex items-center gap-3 px-3 text-lg font-bold text-ink-2">
-                <span aria-hidden className="size-1.5 rounded-full bg-workhorse-bright" />
+            items={["Indian weddings", "Mehendi & Sangeet", "College tech fests", "Birthday parties", "Corporate offsites", "Ganesh utsav", "Anniversaries", "Hackathons", "Baby showers", "Product launches", "Receptions", "Workshops"].map((t) => (
+              <span key={t} className="display flex items-center gap-4 px-3 text-xl italic text-ink-2">
+                <span aria-hidden className="size-1.5 rotate-45 bg-[#ff5fa2]" />
                 {t}
               </span>
             ))}
@@ -114,54 +96,56 @@ export default function Home() {
       </section>
 
       {/* REAL PRICES (2.0) */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <Reveal className="grid gap-8 rounded-[2rem] bg-white p-8 ring-1 ring-line sm:p-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-end">
           <div>
-            <p className="font-bold text-validator">New in Occasio 2.0</p>
-            <h2 className="display mt-1 text-4xl font-extrabold leading-[1.02] sm:text-5xl">Real prices. Real products. Real vendors.</h2>
-            <p className="mt-4 text-lg text-ink-2">
-              Plans now use published prices instead of guesses: branded hamper items picked to fit your per-hamper budget, caterers, venues, decorators and photographers in your city, and supplies with links to buy them. Code recalculates every listed price, so the AI can choose items but never misquote them.
-            </p>
-            <Link href="/plan?example=wedding" className="mt-6 inline-block rounded-full bg-ink px-6 py-3 font-bold text-paper hover:-translate-y-0.5">
-              See a wedding priced with real listings
-            </Link>
+            <Unfold text="Real prices. Real products. Real vendors." className="display text-[2.6rem] font-semibold leading-[1] sm:text-[3.6rem]" />
+            <Soft as="p" className="mt-6 max-w-[52ch] text-lg leading-relaxed text-ink-2">
+              Plans use published prices instead of guesses: branded hamper items picked to fit your per-hamper budget, caterers, venues, decorators and photographers in your city, and supplies with links to buy them. Code recalculates every listed price, so the AI can choose items but never misquote them.
+            </Soft>
+            <Soft delay={120}>
+              <Link href="/plan?example=wedding" className={`${btnGhost} mt-8 text-base`}>
+                See a wedding priced with real listings
+              </Link>
+            </Soft>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <Soft as="ul" delay={150} className="grid gap-px overflow-hidden rounded-[1.75rem] bg-white/10 ring-1 ring-white/10 sm:grid-cols-2">
             {[
               ["Branded hampers", "Ferrero, Haldiram's, dry fruits and more, packed to your per-hamper budget. Swap any item and totals update instantly."],
               ["Vendors in your city", "Venues, caterers, decorators and photographers with their published prices and capacity."],
               ["Request a quote", "One click drafts a specific quote request with your date, guests and functions."],
               ["Honest labels", "Every price says where it's from and when it was checked. Anything else is marked as an AI estimate."],
             ].map(([t, d]) => (
-              <li key={t} className="rounded-2xl bg-paper p-4 ring-1 ring-line">
-                <p className="font-bold">{t}</p>
-                <p className="mt-1 text-sm text-ink-2">{d}</p>
+              <li key={t} className="bg-[#14112d] p-6">
+                <p className="display text-xl font-semibold">{t}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{d}</p>
               </li>
             ))}
-          </ul>
-        </Reveal>
+          </Soft>
+        </div>
       </section>
 
-      {/* DIFFERENT */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr]">
-          <Reveal className="lg:sticky lg:top-24 lg:self-start">
-            <p className="font-bold text-critic">Why Occasio</p>
-            <h2 className="display mt-1 text-4xl font-extrabold leading-[1.02] sm:text-5xl">AI planning is easy. Until it&apos;s an Indian wedding.</h2>
-            <p className="mt-4 text-lg text-ink-2">
+      {/* WHY: generic vs Occasio */}
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.4fr]">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <Unfold text="AI planning is easy. Until it's an Indian wedding." className="display text-[2.6rem] font-semibold leading-[1] sm:text-[3.4rem]" />
+            <Soft as="p" className="mt-6 text-lg leading-relaxed text-ink-2">
               Any chatbot can plan a birthday. A wedding with five functions, three days, 350 guests, 140 of them flying in, families with their own jobs and hampers for everyone breaks generic planners. That&apos;s exactly what Occasio is built for.
-            </p>
-            <Link href="/plan?example=wedding" className="mt-6 inline-block rounded-full bg-ink px-6 py-3 font-bold text-white hover:bg-mastermind">
-              See it plan a 3-day wedding
-            </Link>
-          </Reveal>
-          <Reveal delay={0.1} className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
-            <div className="grid grid-cols-[1fr_1fr] border-b border-line bg-paper text-sm font-bold sm:grid-cols-[1.1fr_1fr_1fr]">
-              <span className="hidden px-5 py-3 text-ink-3 sm:block">What it takes</span>
-              <span className="px-5 py-3 text-ink-3">A generic AI planner</span>
-              <span className="px-5 py-3 text-mastermind">Occasio</span>
+            </Soft>
+            <Soft delay={100}>
+              <Link href="/plan?example=wedding" className={`${btnPrimary} mt-8 text-base`}>
+                See it plan a 3-day wedding
+              </Link>
+            </Soft>
+          </div>
+          <Soft delay={100} className="overflow-hidden rounded-[1.75rem] bg-[#14112d] ring-1 ring-white/10">
+            <div className="grid grid-cols-[1fr_1fr] border-b border-white/10 text-sm font-semibold sm:grid-cols-[1.1fr_1fr_1fr]">
+              <span className="hidden px-5 py-3.5 text-ink-3 sm:block">What it takes</span>
+              <span className="px-5 py-3.5 text-ink-3">A generic AI planner</span>
+              <span className="px-5 py-3.5 text-[#ffd9a8]">Occasio</span>
             </div>
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-white/10">
               {[
                 ["Multiple functions", "One event, one timeline", "Every function on its own day and time, with changeover between them"],
                 ["Different crowds", "One guest count for everything", "80 at Haldi, 350 at the reception: catering scales per function"],
@@ -174,16 +158,16 @@ export default function Home() {
                 ["Getting the maths right", "Trusts its own arithmetic", "Code recalculates every total, overlap and deadline"],
               ].map(([k, a, b]) => (
                 <li key={k} className="grid grid-cols-[1fr_1fr] text-[15px] sm:grid-cols-[1.1fr_1fr_1fr]">
-                  <span className="col-span-2 px-5 pt-4 font-bold sm:col-span-1 sm:py-4">{k}</span>
-                  <span className="flex gap-2 px-5 py-3 text-ink-2 sm:py-4">
-                    <span aria-hidden className="font-bold text-critic">✕</span>
+                  <span className="display col-span-2 px-5 pt-4 text-lg font-semibold sm:col-span-1 sm:py-4">{k}</span>
+                  <span className="flex gap-2 px-5 py-3 text-ink-3 sm:py-4">
+                    <span aria-hidden className="text-critic">✕</span>
                     <span>
                       <span className="sr-only">Generic planner: </span>
                       {a}
                     </span>
                   </span>
                   <span className="flex gap-2 px-5 py-3 sm:py-4">
-                    <span aria-hidden className="font-bold text-validator">✓</span>
+                    <span aria-hidden className="text-validator">✓</span>
                     <span>
                       <span className="sr-only">Occasio: </span>
                       {b}
@@ -192,107 +176,116 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          </Reveal>
+          </Soft>
         </div>
       </section>
 
       {/* OCCASIONS */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h2 className="display text-3xl font-extrabold sm:text-4xl">Built for the way you celebrate</h2>
-            <p className="mt-2 max-w-2xl text-lg text-ink-2">Each occasion has its own planning know-how. A wedding isn&apos;t a fest, and Occasio doesn&apos;t plan it like one.</p>
+            <Unfold text="Built for the way you celebrate" className="display text-[2.4rem] font-semibold leading-[1] sm:text-5xl" />
+            <Soft as="p" className="mt-4 max-w-[52ch] text-lg text-ink-2">
+              Each occasion has its own planning know-how. A wedding isn&apos;t a fest, and Occasio doesn&apos;t plan it like one.
+            </Soft>
           </div>
-          <Link href="/occasions" className="font-bold text-mastermind hover:underline">
+          <Link href="/occasions" className="font-semibold text-[#ffd9a8] underline-offset-4 hover:underline">
             Explore occasions
           </Link>
         </div>
         <SpotlightGroup>
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {OCCASIONS.map((o) => (
-            <li key={o.id}>
-              <Link href={`/plan?occasion=${o.id}`} className="spotlight group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-[transform,border-color,background-color,box-shadow] hover:-translate-y-0.5 hover:border-ink/30">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mastermind-soft text-mastermind transition-colors group-hover:bg-mastermind group-hover:text-white">
-                  <OccasionIcon id={o.id} size={26} />
-                </span>
-                <span className="flex-1">
-                  <span className="display block text-lg font-bold">{PROFILES[o.id].label}</span>
-                  <span className="block text-ink-2">{o.blurb}</span>
-                </span>
-                <span aria-hidden className="text-xl text-ink-3 transition-transform group-hover:translate-x-1">
-                  ›
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+          <Soft as="ul" delay={100} className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {OCCASIONS.map((o) => (
+              <li key={o.id}>
+                <Link
+                  href={`/plan?occasion=${o.id}`}
+                  className="spotlight group flex items-center gap-4 rounded-2xl bg-[#14112d] p-5 ring-1 ring-white/10 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:ring-white/25"
+                >
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/[.06] text-[#ffd9a8] transition-colors group-hover:bg-[#ffd9a8] group-hover:text-[#1a1530]">
+                    <OccasionIcon id={o.id} size={26} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="display block text-xl font-semibold">{PROFILES[o.id].label}</span>
+                    <span className="block text-[15px] text-ink-2">{o.blurb}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </Soft>
         </SpotlightGroup>
       </section>
 
-      {/* HOW */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <h2 className="display text-3xl font-extrabold sm:text-4xl">Three planners. One checked plan.</h2>
-        <SpotlightGroup className="mt-8 grid gap-4 lg:grid-cols-3">
+      {/* HOW: a real sequence, so it's numbered */}
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <Unfold text="Three planners. One checked plan." className="display text-[2.4rem] font-semibold leading-[1] sm:text-5xl" />
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-[1.75rem] bg-white/10 ring-1 ring-white/10 lg:grid-cols-4">
           {[
-            { c: "bg-mastermind", n: "Mastermind", t: "Breaks it down", d: "Turns your occasion into a short list of planning tasks and works out what has to happen first." },
-            { c: "bg-workhorse-bright", n: "Workhorse", t: "Builds the plan", d: "Writes the schedule, splits the budget with a reserve, dates every checklist item and lists the risks." },
-            { c: "bg-critic", n: "Devil's Advocate", t: "Finds the problems", d: "Looks for clashes, overspending and anything you'd forget, then sends the work back until it's fixed." },
+            { c: "#5b8cff", n: "Mastermind", t: "Breaks it down", d: "Turns your occasion into a short list of planning tasks and works out what has to happen first." },
+            { c: "#ffd9a8", n: "Workhorse", t: "Builds the plan", d: "Writes the schedule, splits the budget with a reserve, dates every checklist item and lists the risks." },
+            { c: "#ff5fa2", n: "Devil's Advocate", t: "Finds the problems", d: "Looks for clashes, overspending and anything you'd forget, then sends the work back until it's fixed." },
+            { c: "#4fd6c6", n: "Code checks", t: "Checks every number", d: "Totals, reserves, overlapping timings, deadlines and per-function budgets are recalculated by rules, not guessed by AI." },
           ].map((s, i) => (
-            <Reveal key={s.n} delay={i * 0.12} className="spotlight rounded-3xl border border-line bg-white p-6">
-              <span className={`display grid size-11 place-items-center rounded-full ${s.c} text-lg font-bold text-white`}>{s.n[0]}</span>
-              <p className="mt-4 text-sm font-bold text-ink-3">{s.n}</p>
-              <p className="display text-2xl font-bold">{s.t}</p>
-              <p className="mt-2 text-ink-2">{s.d}</p>
-            </Reveal>
+            <Soft as="li" key={s.n} delay={i * 110} className="relative bg-[#14112d] p-7">
+              <span className="display block text-6xl font-light leading-none" style={{ color: s.c }}>
+                {i + 1}
+              </span>
+              <p className="mt-6 text-sm font-semibold" style={{ color: s.c }}>
+                {s.n}
+              </p>
+              <p className="display mt-1 text-2xl font-semibold">{s.t}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{s.d}</p>
+            </Soft>
           ))}
-        </SpotlightGroup>
-        <div className="mt-4 flex flex-col gap-3 rounded-3xl border border-dashed border-validator bg-validator-soft/60 p-6 sm:flex-row sm:items-center">
-          <span className="display grid size-11 shrink-0 place-items-center rounded-full bg-validator text-lg font-bold text-white">✓</span>
-          <p className="flex-1 text-ink">
-            <strong>Then code checks every number.</strong> Totals, reserves, overlapping timings, deadlines and per-function budgets are recalculated by rules, not guessed by AI.
-          </p>
-          <Link href="/how-it-works" className="shrink-0 font-bold text-validator hover:underline">
-            How it works
+        </ol>
+        <Soft className="mt-6">
+          <Link href="/how-it-works" className="font-semibold text-[#ffd9a8] underline-offset-4 hover:underline">
+            How it works, step by step
           </Link>
-        </div>
+        </Soft>
       </section>
 
       {/* WHAT YOU GET */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <h2 className="display text-3xl font-extrabold sm:text-4xl">Everything you need to run the day</h2>
-        <SpotlightGroup className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <Unfold text="Everything you need to run the day" className="display text-[2.4rem] font-semibold leading-[1] sm:text-5xl" />
+        <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-5">
           {[
-            { t: "Budget", q: "Can I afford this?", d: "Itemised estimates with their reasoning, a contingency reserve, a function-wise split and vendor advances." },
+            { t: "Budget", q: "Can I afford this?", d: "Itemised costs with their reasoning, a contingency reserve, a function-wise split and vendor advances." },
             { t: "Schedule", q: "What happens when?", d: "A day-by-day timeline with real dates, setup and changeover time, and no clashes." },
             { t: "Checklist", q: "What do I prepare?", d: "Tasks with owners, priorities and due dates counted back from your event. Tick them off as you go." },
             { t: "Risks", q: "What could go wrong?", d: "Event-specific risks with a plan B, plus every assumption we made, out in the open." },
             { t: "Hampers", q: "Who gets what?", d: "Welcome hampers, return gifts and favours: recipients, quantities, contents and handover, all inside your budget." },
           ].map((f, i) => (
-            <Reveal key={f.t} delay={i * 0.08} className="spotlight rounded-3xl bg-white p-6 ring-1 ring-line">
-              <p className="display text-2xl font-bold">{f.t}</p>
-              <p className="font-bold text-mastermind">{f.q}</p>
-              <p className="mt-2 text-ink-2">{f.d}</p>
-            </Reveal>
+            <Soft key={f.t} delay={i * 80} className="border-t border-white/15 pt-5">
+              <p className="display text-3xl font-semibold">{f.t}</p>
+              <p className="mt-1 font-semibold text-[#ff8fbf]">{f.q}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{f.d}</p>
+            </Soft>
           ))}
-        </SpotlightGroup>
+        </div>
       </section>
 
       {/* WEDDING SPOTLIGHT */}
-      <section className="px-4 py-14 sm:px-6">
-        <div className="theme-day relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#231d52,#1a1738_55%,#2a1630)] p-8 text-white ring-1 ring-white/10 sm:p-12">
-          <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-critic/30 blur-3xl" />
-          <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
+      <section className="px-3 py-16 sm:px-6">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.25rem] bg-[linear-gradient(140deg,#2a1240,#1a1538_50%,#121a3d)] p-8 ring-1 ring-white/10 sm:p-14">
+          <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full bg-[#ff5fa2]/25 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-40 left-10 size-[24rem] rounded-full bg-[#ffd9a8]/15 blur-3xl" />
+          <div className="relative grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
-              <p className="font-bold text-workhorse-bright">Spotlight</p>
-              <h2 className="display mt-1 text-4xl font-extrabold sm:text-5xl">Indian weddings, function by function</h2>
-              <p className="mt-4 max-w-lg text-lg text-white/75">
+              <Unfold text="Indian weddings, function by function" className="display text-[2.6rem] font-semibold leading-[1] sm:text-6xl" />
+              <Soft as="p" className="mt-6 max-w-[46ch] text-lg leading-relaxed text-ink-2">
                 Five functions over three days, a different guest count for each, family members with their own jobs, out-of-town guests to house and move, and vendors who want advances. Occasio keeps all of it in one plan.
-              </p>
-              <Link href="/plan?example=wedding" className="mt-8 inline-block rounded-full bg-[#f4f2ff] px-6 py-3 font-bold text-[#1a1c29] hover:bg-[#f5bd4a]">
-                Plan the example wedding
-              </Link>
+              </Soft>
+              <Soft delay={100}>
+                <Link href="/plan?example=wedding" className={`${btnPrimary} mt-8 text-base`}>
+                  Plan the example wedding
+                </Link>
+              </Soft>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <Soft delay={150} className="pb-16 lg:px-6">
+              <PlanPreview />
+            </Soft>
+          </div>
+            <Soft as="ul" delay={150} className="relative mt-12 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 ["Function-wise budgets", "Mehendi, Sangeet, Pheras: each with its own spend, checked by code"],
                 ["Multi-day timeline", "Real dates, changeover time, no venue double-booked"],
@@ -300,72 +293,63 @@ export default function Home() {
                 ["Stay and transport", "Room blocks, pickups and shuttles for outstation guests"],
                 ["Hampers and giveaways", "Welcome hampers and return gifts, counted, filled and budgeted"],
                 ["Vendor payments", "What's due at booking, what's left to pay"],
-                ["Your traditions first", "We follow what you describe and never plan dowry"],
               ].map(([t, d]) => (
-                <li key={t} className="rounded-2xl bg-white/[.06] p-4 ring-1 ring-white/10">
-                  <p className="font-bold">{t}</p>
-                  <p className="mt-1 text-sm text-white/65">{d}</p>
+                <li key={t} className="border-t border-white/15 py-4">
+                  <p className="display text-lg font-semibold">{t}</p>
+                  <p className="mt-1 text-sm text-ink-2">{d}</p>
                 </li>
               ))}
-            </ul>
-          </div>
+            </Soft>
         </div>
       </section>
 
       {/* HONEST VERDICTS */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
-            <h2 className="display text-3xl font-extrabold sm:text-4xl">An honest verdict on every plan</h2>
-            <p className="mt-3 text-lg text-ink-2">We don&apos;t tell you everything is fine when it isn&apos;t. Each plan ends with one of three outcomes, decided by what&apos;s actually left unresolved.</p>
+            <Unfold text="An honest verdict on every plan" className="display text-[2.4rem] font-semibold leading-[1] sm:text-5xl" />
+            <Soft as="p" className="mt-5 max-w-[46ch] text-lg leading-relaxed text-ink-2">
+              We don&apos;t tell you everything is fine when it isn&apos;t. Each plan ends with one of three outcomes, decided by what&apos;s actually left unresolved.
+            </Soft>
           </div>
           <ul className="space-y-3">
             {[
-              { i: "✓", t: "Validated", d: "Every check passed and the reviewer had nothing left to raise.", c: "border-validator text-validator bg-validator-soft" },
-              { i: "≈", t: "Feasible with compromises", d: "No real problems left; small trade-offs are listed so you can decide.", c: "border-workhorse-bright text-workhorse bg-workhorse-soft" },
-              { i: "!", t: "Unresolved constraints", d: "Something couldn't be solved within your numbers, and we name it.", c: "border-critic text-critic bg-critic-soft" },
-            ].map((v) => (
-              <li key={v.t} className={`flex items-start gap-4 rounded-2xl border-2 p-4 ${v.c}`}>
-                <span className="display text-2xl font-extrabold" aria-hidden>
+              { i: "✓", t: "Validated", d: "Every check passed and the reviewer had nothing left to raise.", c: "#4fd6c6" },
+              { i: "≈", t: "Feasible with compromises", d: "No real problems left; small trade-offs are listed so you can decide.", c: "#ffc23d" },
+              { i: "!", t: "Unresolved constraints", d: "Something couldn't be solved within your numbers, and we name it.", c: "#ff7a8a" },
+            ].map((v, k) => (
+              <Soft as="li" key={v.t} delay={k * 110} className="flex items-start gap-5 rounded-2xl bg-[#14112d] p-5 ring-1 ring-white/10">
+                <span className="display grid size-11 shrink-0 place-items-center rounded-full text-2xl font-bold" style={{ color: v.c, boxShadow: `inset 0 0 0 2px ${v.c}` }} aria-hidden>
                   {v.i}
                 </span>
                 <span>
-                  <span className="display block text-lg font-bold">{v.t}</span>
-                  <span className="block text-ink">{v.d}</span>
+                  <span className="display block text-xl font-semibold" style={{ color: v.c }}>
+                    {v.t}
+                  </span>
+                  <span className="mt-0.5 block text-ink-2">{v.d}</span>
                 </span>
-              </li>
+              </Soft>
             ))}
           </ul>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <h2 className="display text-center text-3xl font-extrabold sm:text-4xl">Questions</h2>
-        <div className="mt-8 divide-y divide-line rounded-3xl border border-line bg-white">
+      <section className="mx-auto max-w-3xl px-5 pb-10 pt-16 sm:px-8">
+        <Unfold text="Questions" className="display text-center text-[2.4rem] font-semibold sm:text-5xl" />
+        <Soft className="mt-10 divide-y divide-white/10 border-y border-white/10">
           {FAQ.map((f) => (
-            <details key={f.q} className="group px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
+            <details key={f.q} className="group py-5">
+              <summary className="display flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-semibold">
                 {f.q}
-                <span aria-hidden className="text-xl text-ink-3 transition-transform group-open:rotate-45">
+                <span aria-hidden className="text-2xl font-light text-[#ffd9a8] transition-transform duration-300 group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <p className="mt-2 text-ink-2">{f.a}</p>
+              <p className="mt-3 leading-relaxed text-ink-2">{f.a}</p>
             </details>
           ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="px-4 pb-6 pt-8 sm:px-6">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 rounded-[2rem] bg-white p-10 text-center ring-1 ring-line">
-          <LogoAnimated width={320} />
-          <h2 className="display text-3xl font-extrabold sm:text-4xl">Your next occasion, planned properly</h2>
-          <Link href="/plan" className="rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-white hover:bg-mastermind">
-            Start planning
-          </Link>
-        </div>
+        </Soft>
       </section>
     </main>
   );
@@ -374,32 +358,32 @@ export default function Home() {
 /** Illustrative product preview (static, labelled as an example). */
 function PlanPreview() {
   return (
-    <div className="relative mb-10 sm:mb-20" aria-label="Example of an Occasio plan">
-      <div className="rounded-3xl border border-line bg-white p-5 shadow-[0_0_0_1px_rgba(255,255,255,.04),0_40px_100px_-30px_rgba(91,157,255,.45)]">
+    <div className="relative" aria-label="Example of an Occasio plan">
+      <div className="rounded-[1.75rem] bg-[#14112d]/80 p-5 ring-1 ring-white/15 shadow-[0_40px_100px_-30px_rgba(255,95,162,.45)] backdrop-blur-xl">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm text-ink-3">Example plan</span>
-          <span className="stamp display rounded-lg border-[3px] border-workhorse-bright px-2.5 py-0.5 text-sm font-extrabold text-workhorse">≈ Feasible with compromises</span>
+          <span className="stamp display rounded-lg border-2 border-[#ffc23d] px-2.5 py-0.5 text-sm font-bold text-[#ffc23d]">≈ Feasible with compromises</span>
         </div>
-        <p className="display mt-3 text-2xl font-bold">Riya &amp; Kabir&apos;s wedding</p>
-        <p className="text-sm text-ink-2">3 days · 350 guests · Jaipur</p>
-        <div className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line text-sm">
+        <p className="display mt-3 text-[1.7rem] font-semibold">Riya &amp; Kabir&apos;s wedding</p>
+        <p className="text-sm text-ink-2">3 days, 350 guests, Jaipur</p>
+        <div className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-white/10 text-sm">
           {[
             ["Planned", "₹23.4L"],
             ["Reserve", "₹2L"],
             ["Fixed", "4 issues"],
           ].map(([k, v]) => (
-            <div key={k} className="bg-white px-3 py-2">
+            <div key={k} className="bg-[#14112d] px-3 py-2">
               <p className="text-ink-3">{k}</p>
-              <p className="display text-lg font-bold">{v}</p>
+              <p className="display text-lg font-semibold">{v}</p>
             </div>
           ))}
         </div>
-        <div className="mt-4 flex h-2.5 overflow-hidden rounded-full" aria-hidden>
-          <span className="bg-mastermind" style={{ width: "50%" }} />
-          <span className="bg-workhorse-bright" style={{ width: "24%" }} />
-          <span className="bg-validator" style={{ width: "10%" }} />
-          <span className="bg-critic" style={{ width: "8%" }} />
-          <span className="bg-line" style={{ width: "8%" }} />
+        <div className="mt-4 flex h-2 overflow-hidden rounded-full" aria-hidden>
+          <span className="bg-[#5b8cff]" style={{ width: "50%" }} />
+          <span className="bg-[#ffd9a8]" style={{ width: "24%" }} />
+          <span className="bg-[#ff5fa2]" style={{ width: "10%" }} />
+          <span className="bg-[#4fd6c6]" style={{ width: "8%" }} />
+          <span className="bg-white/15" style={{ width: "8%" }} />
         </div>
         <ol className="mt-4 space-y-2 text-sm">
           {[
@@ -407,19 +391,19 @@ function PlanPreview() {
             ["Day 2", "19:00", "Sangeet", "Banquet hall"],
             ["Day 3", "07:30", "Pheras", "Mandap"],
           ].map(([d, t, f, v]) => (
-            <li key={f} className="flex items-center gap-3 rounded-xl bg-paper px-3 py-2">
-              <span className="w-12 font-bold text-ink-3">{d}</span>
-              <span className="w-12 tabular-nums font-bold">{t}</span>
-              <span className="rounded bg-workhorse-soft px-1.5 py-0.5 text-xs font-bold text-workhorse">{f}</span>
+            <li key={f} className="flex items-center gap-3 rounded-xl bg-white/[.04] px-3 py-2">
+              <span className="w-12 font-semibold text-ink-3">{d}</span>
+              <span className="w-12 font-semibold tabular-nums">{t}</span>
+              <span className="rounded bg-[#ffd9a8]/15 px-1.5 py-0.5 text-xs font-bold text-[#ffd9a8]">{f}</span>
               <span className="text-ink-2">{v}</span>
             </li>
           ))}
         </ol>
       </div>
-      <div className="absolute -bottom-20 right-2 hidden max-w-[17rem] -rotate-2 rounded-2xl border border-line bg-white p-3 text-sm shadow-[0_20px_40px_-24px_rgba(26,28,41,.5)] sm:block">
-        <p className="font-bold text-critic">Devil&apos;s Advocate</p>
+      <div className="absolute -bottom-16 -left-8 max-w-[17rem] -rotate-2 rounded-2xl bg-[#1d1838]/90 p-3.5 text-sm ring-1 ring-white/15 backdrop-blur-xl">
+        <p className="font-semibold text-[#ff8fbf]">Devil&apos;s Advocate</p>
         <p className="text-ink-2">Sangeet ends at 23:00 but pheras start at 07:30. Move setup to the night before.</p>
-        <p className="mt-1 font-bold text-validator">✓ Fixed in round 2</p>
+        <p className="mt-1 font-semibold text-validator">✓ Fixed in round 2</p>
       </div>
     </div>
   );
