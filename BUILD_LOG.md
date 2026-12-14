@@ -97,4 +97,8 @@ I forwarded an organiser message: Cloud Run is allowed and gives roughly 5 bonus
 | First real Indore run kept "Venue Hotel", "Banquet Hall", a caterer "for 30,000 guests" | New code rules: specific-name check, price must be within ~300 chars of the name, capacity only for venues and only if written by the name, venues smaller than the guest count dropped |
 | Live Lucknow run on Cloud Run kept "Best 40 Banquet Halls in Butler Colony" | Heading-pattern rule ("Best/Top/N … in X", "under ₹…"); re-run kept only real profiles (Vinayak Banquet & Party Hall, Dastarkhwan Caterers, Buffet and Bows) |
 | Real backup run (Gemini failures simulated for Mastermind and Critic): 4 steps completed on `gpt-oss-120b`, each switch logged | Workhorse stayed on Gemini; result model field records "+ backup (4 steps)" |
+| Event dashboard, what-if, vendor swap and quote tracker (15 Dec) | `lib/planEdits.ts` applies the organiser's edits in code and re-runs `runAllValidators`; the AI verdict is never recomputed or relabelled |
+| Browser test: a 3-day wedding's catering line (₹10L, all functions) swapped as if it served one meal for 350 | Swap now keeps the planned plates/menu (price ratio) when replacing a per-plate listing, else prices per guest per function |
+| Browser test: "Outstation Guest Hotel Block" shown as a Venue on the dashboard | Stays, rooms and travel are excluded from vendor lines |
+| Accessibility audit extended to every results tab (seeded from a recorded run): found `<dt>/<dd>` outside `<dl>` in the Hampers metrics | Fixed; all results tabs now 0 axe violations |
 

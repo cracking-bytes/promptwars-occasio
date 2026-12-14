@@ -2,7 +2,7 @@
 
 Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
 
-## 1. Automated tests (`npm test`, Vitest, mocked LLM): **116 / 116 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics)
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **128 / 128 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics)
 
 Also: `tests/route-stream.test.ts` (2: full NDJSON stream with stages in order ending in a computed verdict; mid-run model failure ends in a retryable error with no plan) · `tests/components.test.tsx` (6: wizard validation with aria-invalid, example to Review to submit, occasion radios; dashboard User vs Judge tabs, arrow-key tab navigation, verdict status) · `tests/storage-export.test.ts` (3).
 
@@ -116,4 +116,14 @@ axe-core 4 (WCAG 2.0/2.1 A + AA) on `/`, `/occasions`, `/how-it-works`, `/team`,
 | Lucknow wedding, live on Cloud Run | Same, deployed | ✅ kept Vinayak Banquet & Party Hall (₹500/plate), Dastarkhwan Caterers, Buffet and Bows (from ₹80,000); plan cited 2 of them at verified prices. Verdict: feasible with compromises |
 | Gemini fails on Mastermind and Critic (simulated) with real Groq backup | Those steps rerun on gpt-oss-120b and are logged; Workhorse stays on Gemini | ✅ 4 backup steps, one 24 s wait for Groq's per-minute limit, model field "gemini-3.5-flash-lite + backup openai/gpt-oss-120b (4 steps)" |
 | Non-retryable Gemini error (bad key) | No backup; the real error is reported | ✅ (unit test) |
+
+## Dashboard, what-if, swap and quotes (15 Dec 2026, real Jaipur wedding plan in the browser)
+| Action | Expected | Actual |
+|---|---|---|
+| Open a finished plan | Dashboard is the first tab with countdown, health, checklist, budget by source, what-if, vendors, schedule, risks, hampers | ✅ 65 days to go; ₹13.85L of ₹24.16L backed by listings |
+| What-if: 350 → 500 guests | Per-plate listings and hampers rescale; checks re-run | ✅ planned ₹30.0L (₹5.0L over); new findings: over budget, hampers over gift lines |
+| Swap caterer (₹800/plate listing, ₹10L line) to Rajasthan Caterers (₹500) | Same plates and menu at the new price | ✅ ₹6,25,000, advance and balance kept in proportion, "your swap" basis |
+| Quote ₹2,75,000 on the venue | Line shows Quoted, totals update, dashboard counts it | ✅ "Quoted by vendors ₹2,75,000"; 1 of 2 vendor lines quoted |
+| Undo all my changes | Back to the plan as generated | ✅ (also covered by a component test) |
+| axe on every results tab | 0 violations | ✅ after fixing the Hampers metrics markup |
 

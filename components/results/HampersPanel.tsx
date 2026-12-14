@@ -33,11 +33,11 @@ export function HampersPanel({ r }: { r: PlanResult }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
         <Metric label="Hampers" value={count.toLocaleString("en-IN")} sub={`${hampers.length} kind${hampers.length === 1 ? "" : "s"}`} />
         <Metric label="Total cost" value={m(total)} sub={hampers.some((h) => (picks[h.id] ?? []).length) ? "from listed prices" : "estimated"} />
         <Metric label="In the budget" value={covered ? "Covered" : "Short"} sub={`${m(giftLines)} set aside for gifts`} warn={!covered} />
-      </div>
+      </dl>
       {edited && (
         <p role="status" className="rounded-xl bg-workhorse-soft px-4 py-2 text-sm text-ink ring-1 ring-workhorse/30">
           You swapped items, so totals above are recalculated from listed prices. <button className="font-bold underline" onClick={() => setPicks(Object.fromEntries(hampers.map((h) => [h.id, h.items])))}>Undo my swaps</button>

@@ -1,27 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { PlanResult } from "@/lib/schemas";
+import { useChecklistTicks } from "@/lib/usePlanState";
 
 export function ChecklistPanel({ r }: { r: PlanResult }) {
-  const storageKey = `occasio-check-${r.input.eventType}-${r.input.eventDate}-${r.plan.checklist.length}`;
-  const [done, setDone] = useState<Record<string, boolean>>({});
-  useEffect(() => {
-    try {
-      setDone(JSON.parse(localStorage.getItem(storageKey) ?? "{}"));
-    } catch {
-      /* ignore */
-    }
-  }, [storageKey]);
-  const toggle = (id: string) => {
-    const next = { ...done, [id]: !done[id] };
-    setDone(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
+  const [done, toggle] = useChecklistTicks(r);
   const count = r.plan.checklist.filter((c) => done[c.id]).length;
   const prio = { high: "High", medium: "Medium", low: "Low" } as const;
   return (

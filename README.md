@@ -16,7 +16,7 @@
 ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod_4-3E67B1?logo=zod&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-116_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-128_passing-6E9F18?logo=vitest&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-FFF312?logo=framer&logoColor=black)
 
 </div>
@@ -117,6 +117,10 @@ Occasio is a web app where you describe an occasion (what, when, how many guests
 - 📇 **Vendors tab**: a shortlist per category with price range, capacity and source, plus a **Request a quote** message (copy or email draft).
 - 📅 **Calendar export (.ics)** of the schedule and checklist deadlines.
 - 🌐 **Live vendor lookup (optional)**: Tavily web search + an open-weight **scout** model (`gpt-oss-20b` on Groq) read current listings for any city. Code keeps a vendor only if it has a **specific name** (not a page heading like "Best 40 Banquet Halls in…"), its **price is written next to its name** on the linked page, and the page mentions the city; venue capacity counts only when it's on the page and fits your guests. The link always comes from the search result, never from a model. Live vendors get a "Live" badge.
+- 📊 **Event dashboard** (first tab): countdown, plan health (code checks re-run live), checklist progress with overdue items, budget split into **Quoted / Listed / AI estimate / reserve**, vendor status, schedule by function, top risks and hampers, all in one place.
+- 🎚️ **What-if panel**: drag guests or budget and code re-prices per-plate listings, per-guest items and hampers, then re-runs every check instantly, with no AI call. A banner says what changed; the AI verdict stays labelled as the verdict on the original plan.
+- 🔁 **Vendor swap**: replace a line's vendor with another verified listing. Code re-prices it (same plates and menu at the new per-plate price, or per guest per function) and re-checks the plan.
+- 🧾 **Quote tracker**: enter the price a vendor actually quoted; the line becomes **Quoted**, overrides any estimate or listing, and totals and checks update. Edits and quotes are saved in your browser, with one-click undo.
 - 🛟 **Backup model**: if Gemini fails with a rate limit or outage mid-plan, that step reruns on open-weight `gpt-oss-120b` on Groq, and the feed says so. Gemini remains the primary planner for all three agents.
 
 > **Honesty note:** listing prices are what each public page showed on the date given. They are **not quotations**: Occasio drafts the quote request for you to send. Cities outside the catalog fall back to clearly labelled AI estimates. Check links with `node scripts/verify-catalog.mjs`.
@@ -345,7 +349,7 @@ type OrchestrationEvent =
 | AI | **Google Gemini** via `@google/genai` | JSON-schema constrained output; Flash-Lite is fast enough for a 7-call loop |
 | Validation | **Zod 4** | One schema for the API, LLM output and the Gemini response schema |
 | Charts | **Recharts** | Budget donut (lazy-loaded) |
-| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 116 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
+| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 128 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
 | Hosting | **Docker** → **Google Cloud Run** (`asia-south1`) | Scales to zero; capped at 2 instances |
 | Tooling | **sharp** · headless **Chromium** (DevTools Protocol) | Pre-resized images; real screenshots and the demo GIF in this README |
 
@@ -484,7 +488,7 @@ Details and honest notes: [SKILLS.md](SKILLS.md).
 - **Browser testing** on desktop, ~1000 px and 375 px mobile: fixed horizontal overflow, an SSR hydration mismatch, and a stale-chunk dev issue.
 
 ```bash
-npm test               # 116 tests
+npm test               # 128 tests
 npm run test:coverage  # coverage report
 npm run lint           # ESLint, zero warnings
 npm run typecheck
@@ -556,7 +560,6 @@ gcloud run deploy occasio --source . --region asia-south1 --allow-unauthenticate
 
 ## 23. Future roadmap
 
-- What-if panel: change guests or budget and re-run code checks instantly, with no new AI call
 - Share a plan with family members, with per-person checklists
 - Regenerate a single section without re-planning everything
 - More regional wedding profiles, written with community input

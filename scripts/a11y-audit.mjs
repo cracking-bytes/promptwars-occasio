@@ -54,6 +54,25 @@ for (const page of PAGES) {
   for (const x of v) console.log(`  [${x.impact}] ${x.id} (${x.nodes}): ${x.help} → ${x.sample}`);
   for (const x of invisible.slice(0, 5)) console.log(`  [focus] ${x}`);
 }
+// Results view: seed a real saved plan (from a recorded run) and audit every tab, including the Dashboard
+const RUN = process.env.A11Y_RUN ?? "docs/runs/2026-12-15_lucknow_live-lookup.ndjson";
+const result = readFileSync(RUN, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((e) => e.type === "result")?.result;
+if (result) {
+  const saved = { id: "a11y", title: result.input.eventType, createdAt: Date.now(), form: { category: result.input.category, eventType: result.input.eventType, eventDate: result.input.eventDate }, result, events: [] };
+  await js(`localStorage.setItem("occasio-plans", ${JSON.stringify(JSON.stringify([saved]))})`);
+  await send("Page.navigate", { url: BASE + "/plan?id=a11y" });
+  await sleep(6000);
+  const tabs = (await js(`[...document.querySelectorAll('[role=tab]')].map((t) => t.id)`)) ?? [];
+  for (const tab of tabs) {
+    await js(`document.getElementById(${JSON.stringify(tab)}).click()`);
+    await sleep(800);
+    await js(AXE);
+    const v = await js(`axe.run(document, { runOnly: { type: "tag", values: ["wcag2a","wcag2aa","wcag21a","wcag21aa"] } }).then(r => r.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help, sample: v.nodes[0]?.target?.join(" ") })))`);
+    totalViolations += v.length;
+    console.log(`\n/plan (saved plan) ${tab}: ${v.length} axe violation(s)`);
+    for (const x of v) console.log(`  [${x.impact}] ${x.id} (${x.nodes}): ${x.help} → ${x.sample}`);
+  }
+}
 console.log(`\nTOTAL issues: ${totalViolations}`);
 ws.close();
 chrome.kill();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { PlanResult } from "@/lib/schemas";
 import { fmtMoney } from "@/lib/validators";
 import { toMarkdown } from "@/lib/exportMarkdown";
@@ -15,6 +15,10 @@ import { VendorsPanel } from "./results/VendorsPanel";
 import { RisksPanel } from "./results/RisksPanel";
 import { AuditPanel } from "./results/AuditPanel";
 import { PROFILES } from "@/lib/profiles";
+import { DashboardPanel } from "./results/DashboardPanel";
+import { NO_EDITS, applyEdits } from "@/lib/planEdits";
+import { usePlanEdits } from "@/lib/usePlanState";
+import { todayIST } from "@/lib/today";
 
 
 const STATUS = {
@@ -24,6 +28,7 @@ const STATUS = {
 } as const;
 
 const TABS = [
+  { key: "overview", label: "Dashboard", q: "Where do things stand?" },
   { key: "budget", label: "Budget", q: "Can I afford this?" },
   { key: "schedule", label: "Schedule", q: "What happens when?" },
   { key: "checklist", label: "Checklist", q: "What do I prepare?" },
@@ -34,12 +39,18 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
-export function Results({ result, onEdit, mode = "judge" }: { result: PlanResult; onEdit: () => void; mode?: "user" | "judge" }) {
+export function Results({ result: base, onEdit, mode = "judge" }: { result: PlanResult; onEdit: () => void; mode?: "user" | "judge" }) {
   const judge = mode === "judge";
+  // The organiser's own changes (what-if, vendor swaps, quotes) are applied and re-checked by code; the AI verdict stays as generated.
+  const [edits, setEdits] = usePlanEdits(base);
+  const today = todayIST();
+  const edited = useMemo(() => applyEdits(base, edits, today), [base, edits, today]);
+  const result = edited.result;
+  const ctl = { edits, setEdits, base };
   const tabs = TABS.filter((t) => (judge || t.key !== "audit") && (t.key !== "hampers" || (result.plan.hampers ?? []).length > 0) && (t.key !== "vendors" || !!result.sourcing));
-  const [tabState, setTab] = useState<TabKey>("budget");
+  const [tabState, setTab] = useState<TabKey>("overview");
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
-  const tab: TabKey = tabs.some((t) => t.key === tabState) ? tabState : "budget";
+  const tab: TabKey = tabs.some((t) => t.key === tabState) ? tabState : "overview";
   const st = STATUS[result.status];
   const m = (n: number) => fmtMoney(n, result.input.currency);
   const resolved = result.issues.filter((i) => i.status === "resolved").length;
@@ -136,6 +147,19 @@ export function Results({ result, onEdit, mode = "judge" }: { result: PlanResult
         </dl>
       </div>
 
+      {edited.active && (
+        <div role="status" className="no-print flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-mastermind-soft px-4 py-3 text-sm text-ink ring-1 ring-mastermind/30">
+          <p className="min-w-0 flex-1">
+            <strong>You changed this plan</strong> ({edited.changes.length} change{edited.changes.length === 1 ? "" : "s"}). Numbers below are recalculated by code, which re-ran every check:{" "}
+            <strong className={edited.blocking ? "text-critic" : "text-validator"}>{edited.blocking ? `${edited.blocking} blocking finding(s)` : "all pass"}</strong>
+            {edited.newFindings.length > 0 && ` (${edited.newFindings.length} new)`}. The verdict above is the AI team&apos;s verdict on the original plan.
+          </p>
+          <button className="rounded-lg border border-line bg-white px-3 py-1.5 font-bold hover:border-ink" onClick={() => setEdits(NO_EDITS)}>
+            Undo all my changes
+          </button>
+        </div>
+      )}
+
       <div className="no-print flex flex-wrap gap-2">
         <button onClick={copy} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
           {copied === "ok" ? "Copied as Markdown" : copied === "fail" ? "Copy blocked — use Download" : "Copy plan"}
@@ -181,7 +205,8 @@ export function Results({ result, onEdit, mode = "judge" }: { result: PlanResult
           ))}
         </div>
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="pt-5" tabIndex={0}>
-          {tab === "budget" && <BudgetPanel r={result} />}
+          {tab === "overview" && <DashboardPanel base={base} edited={edited} ctl={ctl} go={(t) => setTab(t)} />}
+          {tab === "budget" && <BudgetPanel r={result} ctl={ctl} />}
           {tab === "schedule" && <SchedulePanel r={result} />}
           {tab === "checklist" && <ChecklistPanel r={result} />}
           {tab === "risks" && <RisksPanel r={result} />}

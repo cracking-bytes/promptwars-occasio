@@ -6,8 +6,9 @@ import type { PlanResult } from "@/lib/schemas";
 import { fmtMoney } from "@/lib/validators";
 import { PALETTE, dayDate } from "./shared";
 import { ListingBadge, listedShare } from "./ListingBadge";
+import { type EditControl, LineActions, QuotedBadge } from "./LineActions";
 
-export function BudgetPanel({ r }: { r: PlanResult }) {
+export function BudgetPanel({ r, ctl }: { r: PlanResult; ctl?: EditControl }) {
   const m = (n: number) => fmtMoney(n, r.input.currency);
   const byCat = useMemo(() => {
     const map = new Map<string, number>();
@@ -67,7 +68,8 @@ export function BudgetPanel({ r }: { r: PlanResult }) {
         <p className="rounded-xl bg-validator-soft px-4 py-3 text-sm text-ink ring-1 ring-validator/25">
           <strong className="text-validator">{m(listedShare(r.plan.budget.lines, r.sourcing))}</strong> of {m(allocated)} planned spend is backed by real listings
           {r.sourcing.city ? ` in ${r.sourcing.city}` : ""}
-          {r.sourcing.corrections.length > 0 && <> · {r.sourcing.corrections.length} amount(s) were corrected to the listed price</>}.
+          {r.sourcing.corrections.length > 0 && <> · {r.sourcing.corrections.length} amount(s) were corrected to the listed price</>}
+          {ctl && Object.keys(ctl.edits.quotes).length > 0 && <> · <strong className="text-mastermind">{Object.keys(ctl.edits.quotes).length} line(s) use real quotes you entered</strong></>}.
         </p>
       )}
 
@@ -96,8 +98,9 @@ export function BudgetPanel({ r }: { r: PlanResult }) {
                   </span>
                 </td>
                 <td className="px-3 py-2 text-ink-2">
-                  <ListingBadge sourceId={l.sourceId} sourcing={r.sourcing} currency={r.input.currency} quantity={l.quantity} />
+                  {ctl?.edits.quotes[l.id] ? <QuotedBadge q={ctl.edits.quotes[l.id]} currency={r.input.currency} /> : <ListingBadge sourceId={l.sourceId} sourcing={r.sourcing} currency={r.input.currency} quantity={l.quantity} />}
                   <span className="mt-1 block">{l.basis}</span>
+                  {ctl && <LineActions line={l} r={r} ctl={ctl} />}
                 </td>
                 {showPay && <td className="px-3 py-2 text-right tabular-nums">{m(l.advance)}</td>}
                 {showPay && <td className="px-3 py-2 text-right tabular-nums">{m(l.amount - l.advance)}</td>}
@@ -128,7 +131,7 @@ export function BudgetPanel({ r }: { r: PlanResult }) {
         </p>
       )}
       <p className="text-sm text-ink-3">
-        <strong className="text-validator">Listed</strong> lines use published prices (store or vendor, link and date checked); code recalculates them from the listing, so the model can&apos;t misquote them. Lines marked <strong>AI estimate</strong> are planning estimates. Neither is a formal quotation: use the Vendors tab to request quotes before you commit.
+        <strong className="text-validator">Listed</strong> lines use published prices (store or vendor, link and date checked); code recalculates them from the listing, so the model can&apos;t misquote them. Lines marked <strong>AI estimate</strong> are planning estimates. Neither is a formal quotation: request quotes in the Vendors tab, then use <strong>Add quote</strong> on a line to record what the vendor actually quoted (<strong className="text-mastermind">Quoted</strong>). <strong>Swap vendor</strong> re-prices a line from another verified listing. Code recalculates the totals and re-runs every check after each change.
       </p>
     </div>
   );
