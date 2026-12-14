@@ -154,6 +154,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {[
             ["Home", "/"],
+            ["Dashboard", "/dashboard"],
             ["Occasions", "/occasions"],
             ["How it works", "/how-it-works"],
           ].map(([t, h]) => (

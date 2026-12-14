@@ -3,7 +3,8 @@
 import SlicedWaves from "./SlicedWaves";
 import { lowPowerDevice, useMotionReduced } from "@/lib/motionPref";
 
-/** The hero's light ribbons (marigold, rani pink, indigo). Frozen into a still frame when motion is off or the device is low-power. */
+/** Rendered at 1× device pixels: the ribbons are soft-edged, so 2× costs 4× the fill-rate for no visible gain.
+ * The hero's light ribbons (marigold, rani pink, indigo). Frozen into a still frame when motion is off or the device is low-power. */
 export function HeroWaves({ className = "" }: { className?: string }) {
   const reduced = useMotionReduced();
   const still = reduced || lowPowerDevice();
@@ -36,6 +37,7 @@ export function HeroWaves({ className = "" }: { className?: string }) {
       intro={!still}
       paused={still}
       lightMode={false}
+      dpr={1}
     />
   );
 }

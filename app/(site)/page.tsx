@@ -39,7 +39,7 @@ const FAQ = [
 
 const btnPrimary =
   "inline-flex items-center rounded-full bg-[linear-gradient(100deg,#ffd9a8,#ff8fbf_55%,#9db7ff)] px-6 py-3 text-base font-bold sm:px-7 sm:py-3.5 sm:text-lg text-[#1a1530] shadow-[0_14px_40px_-14px_rgba(255,95,162,.9)] transition-transform hover:-translate-y-0.5";
-const btnGhost = "inline-flex items-center rounded-full px-5 py-3 text-base font-semibold sm:px-6 sm:py-3.5 sm:text-lg text-ink ring-1 ring-white/25 backdrop-blur-sm transition-colors hover:bg-white/10";
+const btnGhost = "inline-flex items-center rounded-full px-5 py-3 text-base font-semibold sm:px-6 sm:py-3.5 sm:text-lg text-ink ring-1 ring-white/25 transition-colors hover:bg-white/10";
 
 export default function Home() {
   return (
@@ -53,7 +53,7 @@ export default function Home() {
 
         <div className="mx-auto w-full max-w-7xl flex-1 px-5 pb-[14svh] pt-[max(7.5rem,15svh)] sm:px-8">
           <Soft onLoad delay={80}>
-            <Link href="/plan?example=wedding" className="inline-flex items-center gap-2.5 rounded-full bg-white/[.07] py-1.5 pl-1.5 pr-4 text-sm text-ink-2 ring-1 ring-white/15 backdrop-blur-sm transition-colors hover:text-ink">
+            <Link href="/plan?example=wedding" className="inline-flex items-center gap-2.5 rounded-full bg-white/[.07] py-1.5 pl-1.5 pr-4 text-sm text-ink-2 ring-1 ring-white/15 transition-colors hover:text-ink">
               <span className="rounded-full bg-[#ffd9a8] px-2 py-0.5 text-xs font-extrabold text-[#1a1530]">2.0</span>
               Real prices, real products, real vendors
             </Link>
@@ -62,7 +62,7 @@ export default function Home() {
             <Unfold as="span" onLoad delay={150} text="Every occasion." className="block" />
             <Unfold as="span" onLoad delay={520} text="Every detail." className="block text-[#ffd9a8]" />
           </h1>
-          <div className="mt-10 flex flex-col gap-7 rounded-[1.75rem] bg-[#0d0b1e]/50 p-5 ring-1 ring-white/10 backdrop-blur-2xl sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mt-10 flex flex-col gap-7 rounded-[1.75rem] bg-[#0d0b1e]/80 p-5 ring-1 ring-white/10 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
             <Soft onLoad delay={900}>
               <p className="max-w-[46ch] leading-relaxed text-[#ddd8f2] sm:text-xl">
                 Tell Occasio what you&apos;re celebrating. Three AI planners build the schedule, the budget, the checklist and the hampers, argue over every detail, and hand you a plan that actually adds up.
@@ -83,7 +83,7 @@ export default function Home() {
         </div>
 
         {/* occasions marquee, riding the bottom edge of the light */}
-        <div className="relative border-t border-white/10 bg-[#0d0b1e]/40 py-4 backdrop-blur-md">
+        <div className="relative border-t border-white/10 bg-[#0d0b1e]/85 py-4">
           <Marquee
             items={["Indian weddings", "Mehendi & Sangeet", "College tech fests", "Birthday parties", "Corporate offsites", "Ganesh utsav", "Anniversaries", "Hackathons", "Baby showers", "Product launches", "Receptions", "Workshops"].map((t) => (
               <span key={t} className="display flex items-center gap-4 px-3 text-xl italic text-ink-2">
@@ -359,7 +359,7 @@ export default function Home() {
 function PlanPreview() {
   return (
     <div className="relative" aria-label="Example of an Occasio plan">
-      <div className="rounded-[1.75rem] bg-[#14112d]/80 p-5 ring-1 ring-white/15 shadow-[0_40px_100px_-30px_rgba(255,95,162,.45)] backdrop-blur-xl">
+      <div className="rounded-[1.75rem] bg-[#14112d] p-5 ring-1 ring-white/15 shadow-[0_40px_100px_-30px_rgba(255,95,162,.45)]">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm text-ink-3">Example plan</span>
           <span className="stamp display rounded-lg border-2 border-[#ffc23d] px-2.5 py-0.5 text-sm font-bold text-[#ffc23d]">≈ Feasible with compromises</span>
@@ -400,7 +400,7 @@ function PlanPreview() {
           ))}
         </ol>
       </div>
-      <div className="absolute -bottom-16 -left-8 max-w-[17rem] -rotate-2 rounded-2xl bg-[#1d1838]/90 p-3.5 text-sm ring-1 ring-white/15 backdrop-blur-xl">
+      <div className="absolute -bottom-16 -left-8 max-w-[17rem] -rotate-2 rounded-2xl bg-[#1d1838] p-3.5 text-sm ring-1 ring-white/15">
         <p className="font-semibold text-[#ff8fbf]">Devil&apos;s Advocate</p>
         <p className="text-ink-2">Sangeet ends at 23:00 but pheras start at 07:30. Move setup to the night before.</p>
         <p className="mt-1 font-semibold text-validator">✓ Fixed in round 2</p>

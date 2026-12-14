@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const AXE = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
-const PAGES = ["/", "/occasions", "/how-it-works", "/team", "/plan", "/plan?example=wedding", "/no-such-page"];
+const PAGES = ["/", "/occasions", "/how-it-works", "/team", "/dashboard", "/plan", "/plan?example=wedding", "/no-such-page"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const chrome = spawn("chromium", ["--headless=new", "--remote-debugging-port=9336", `--user-data-dir=${mkdtempSync(join(tmpdir(), "a11y-"))}`, "--window-size=1366,900", "about:blank"], { stdio: "ignore" });

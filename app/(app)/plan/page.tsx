@@ -252,7 +252,7 @@ function Planner() {
                   </button>
                 </div>
               )}
-              <Results result={result} onEdit={() => setEditing(true)} mode={mode} />
+              <Results result={result} onEdit={() => setEditing(true)} mode={mode} initialTab={params.get("tab")} />
             </>
           )}
 

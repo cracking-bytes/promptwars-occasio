@@ -39,7 +39,7 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
-export function Results({ result: base, onEdit, mode = "judge" }: { result: PlanResult; onEdit: () => void; mode?: "user" | "judge" }) {
+export function Results({ result: base, onEdit, mode = "judge", initialTab }: { result: PlanResult; onEdit: () => void; mode?: "user" | "judge"; initialTab?: string | null }) {
   const judge = mode === "judge";
   // The organiser's own changes (what-if, vendor swaps, quotes) are applied and re-checked by code; the AI verdict stays as generated.
   const [edits, setEdits] = usePlanEdits(base);
@@ -48,7 +48,7 @@ export function Results({ result: base, onEdit, mode = "judge" }: { result: Plan
   const result = edited.result;
   const ctl = { edits, setEdits, base };
   const tabs = TABS.filter((t) => (judge || t.key !== "audit") && (t.key !== "hampers" || (result.plan.hampers ?? []).length > 0) && (t.key !== "vendors" || !!result.sourcing));
-  const [tabState, setTab] = useState<TabKey>("overview");
+  const [tabState, setTab] = useState<TabKey>(TABS.some((t) => t.key === initialTab) ? (initialTab as TabKey) : "overview");
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
   const tab: TabKey = tabs.some((t) => t.key === tabState) ? tabState : "overview";
   const st = STATUS[result.status];
