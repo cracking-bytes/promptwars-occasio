@@ -2,13 +2,13 @@
 
 Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
 
-## 1. Automated tests (`npm test`, Vitest, mocked LLM): **136 / 136 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics, double-catering rule)
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **147 / 147 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics, double-catering rule, share links, WhatsApp reminders)
 
 Also: `tests/route-stream.test.ts` (2: full NDJSON stream with stages in order ending in a computed verdict; mid-run model failure ends in a retryable error with no plan) · `tests/components.test.tsx` (6: wizard validation with aria-invalid, example to Review to submit, occasion radios; dashboard User vs Judge tabs, arrow-key tab navigation, verdict status) · `tests/storage-export.test.ts` (3).
 
 Also: `tests/api.test.ts` (6: non-JSON 400, oversized 413, field errors, past date and bad function day, missing key fails safely with 500, rate limit 429 on the 7th plan) · `tests/ratelimit.test.ts` (3) · `tests/planForm.test.ts` (5: both examples valid end to end, missing essentials, function mistakes, hamper payload, error-message mapping).
 
-Files: `tests/catering.test.ts` (7: venue listed per plate + external caterer flagged under the catering task; a venue line that says food is included; the same banquet budgeted twice; different functions, extras such as cake/bar/live counter, rental-only venues, guest hotel blocks and "venue and decor for the dinner" not flagged) · `tests/validators.test.ts` (21) · `tests/profiles.test.ts` (16: profile registry, input consistency, functions, venue double-booking, vendor advances, dowry, hampers) · `tests/orchestrator.test.ts` (12).
+Files: `tests/share.test.ts` (6: every recorded real plan round-trips through a link with edits and ticks, under 16k characters; missing, damaged and cut-off links rejected without throwing; a link carrying a `javascript:` vendor URL rejected; a compression bomb stopped at the size cap; the planner form rebuilt from a shared plan's input) · `tests/reminders.test.ts` (5: due wording, this week's open items soonest first, fallback to the next to-dos, reminder and digest text, wa.me link with no phone number) · `tests/catering.test.ts` (7: venue listed per plate + external caterer flagged under the catering task; a venue line that says food is included; the same banquet budgeted twice; different functions, extras such as cake/bar/live counter, rental-only venues, guest hotel blocks and "venue and decor for the dinner" not flagged) · `tests/validators.test.ts` (21) · `tests/profiles.test.ts` (16: profile registry, input consistency, functions, venue double-booking, vendor advances, dowry, hampers) · `tests/orchestrator.test.ts` (12).
 
 | Area | Test | Expected | Actual |
 |---|---|---|---|
@@ -80,6 +80,8 @@ Notable real corrections: a registration desk added for 400 attendees, a power-l
 | Results: verdict banner, overview metrics, Budget tab (bar, donut, itemised table, contingency, estimate disclaimer) | ✅ |
 | Horizontal overflow at ~1000 px width | ❌ found → fixed (`minmax(0,1fr)` grid tracks) → ✅ |
 | Unresolved issues listed by name in the verdict banner | added after review |
+| Share plan on the real Jaipur wedding plan (with 2 changes) → 12.5k-character link → opened in /plan/shared: same verdict, same changes banner; Save to my plans adds a copy; link cut to 3,000 characters shows "This shared plan can't be opened" | ✅ |
+| Checklist WhatsApp links: per-item reminder text and "Send the next 5 to-dos" digest when nothing is due this week | ✅ |
 
 ### Prompts v2.0–v2.2, Indian wedding (3 days, 5 functions, 350 guests, ₹25 L)
 | Run | Status | Notes |

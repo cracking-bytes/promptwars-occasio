@@ -1,4 +1,4 @@
-import { CURRENCIES, EventInputSchema, checkInputConsistency } from "./schemas";
+import { CURRENCIES, EventInputSchema, checkInputConsistency, type EventInput } from "./schemas";
 import type { ProfileId } from "./profiles";
 
 export type FnRow = { name: string; day: string; guests: string; budget: string };
@@ -182,5 +182,33 @@ export function toPayload(form: FormValues) {
     hamperCount: form.wantsHampers ? Number(form.hamperCount) || 0 : 0,
     hamperNotes: form.wantsHampers ? form.hamperNotes.trim() : "",
     ...(form.liveLookup ? { liveLookup: true } : {}),
+  };
+}
+
+/** The form that would produce this input (used when opening a plan someone shared). */
+export function formFromInput(i: EventInput): FormValues {
+  const s = (n: number) => (n ? String(n) : "");
+  return {
+    category: i.category ?? "custom",
+    eventType: i.eventType,
+    eventDate: i.eventDate,
+    budget: String(i.budget),
+    guests: String(i.guests),
+    currency: i.currency,
+    location: i.location,
+    durationDays: String(i.durationDays),
+    startTime: i.startTime,
+    endTime: i.endTime,
+    preferences: i.preferences,
+    traditions: i.traditions,
+    functions: i.functions.map((f) => ({ name: f.name, day: String(f.day), guests: String(f.guests), budget: f.budget ? String(f.budget) : "" })),
+    outstationGuests: s(i.outstationGuests),
+    needsTransport: i.needsTransport,
+    familyRoles: i.familyRoles,
+    trackVendorPayments: i.trackVendorPayments,
+    wantsHampers: i.wantsHampers,
+    hamperCount: s(i.hamperCount),
+    hamperNotes: i.hamperNotes,
+    liveLookup: !!i.liveLookup,
   };
 }

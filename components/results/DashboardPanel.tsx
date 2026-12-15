@@ -9,6 +9,8 @@ import { useChecklistTicks } from "@/lib/usePlanState";
 import { GIFT_BUDGET_TOLERANCE, MONEY_TOLERANCE } from "@/lib/config";
 import type { EditControl } from "./LineActions";
 import { dayDate } from "./shared";
+import { WhatsAppIcon } from "./ChecklistPanel";
+import { digestText, toRemind, whatsappUrl } from "@/lib/reminders";
 
 type Go = (tab: "budget" | "schedule" | "checklist" | "risks" | "hampers" | "vendors") => void;
 
@@ -73,6 +75,7 @@ export function DashboardPanel({ base, edited, ctl, go }: { base: PlanResult; ed
   const items = [...r.plan.checklist].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const doneCount = items.filter((c) => done[c.id]).length;
   const open = items.filter((c) => !done[c.id]);
+  const remind = toRemind(items, done, today);
   const overdue = open.filter((c) => c.dueDate < today).length;
 
   // Runway: from today (or the earliest deadline, if that's sooner) to the event, every deadline a tick
@@ -191,6 +194,17 @@ export function DashboardPanel({ base, edited, ctl, go }: { base: PlanResult; ed
               </div>
             ))}
           </div>
+        )}
+        {remind.items.length > 0 && (
+          <a
+            href={whatsappUrl(digestText(remind.items, r.input, today))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative mt-4 inline-flex items-center gap-1.5 self-start text-sm font-bold text-[#3ddc84] underline-offset-4 hover:underline"
+          >
+            <WhatsAppIcon />
+            Send {remind.thisWeek ? "this week's" : "the next"} to-dos on WhatsApp
+          </a>
         )}
         <p className="mt-auto pt-5 text-xs text-ink-3">The AI team&apos;s verdict is for the plan as generated; code re-checks your changes, and re-planning has the agents review them.</p>
       </Card>

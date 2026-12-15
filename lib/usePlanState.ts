@@ -7,7 +7,7 @@ import { NO_EDITS, type PlanEdits } from "./planEdits";
 
 const planKey = (r: PlanResult) => `${r.input.eventType}-${r.input.eventDate}-${r.plan.checklist.length}`;
 export const checklistKey = (r: PlanResult) => `occasio-check-${planKey(r)}`;
-const editsKey = (r: PlanResult) => `occasio-edits-${planKey(r)}-${r.plan.budget.lines.length}`;
+export const editsKey = (r: PlanResult) => `occasio-edits-${planKey(r)}-${r.plan.budget.lines.length}`;
 
 function useStored<T>(key: string, fallback: T): [T, (next: T) => void] {
   const [value, setValue] = useState<T>(fallback);

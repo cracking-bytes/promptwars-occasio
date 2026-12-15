@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PlanResult } from "@/lib/schemas";
 import { fmtMoney } from "@/lib/validators";
 import { toMarkdown } from "@/lib/exportMarkdown";
@@ -16,8 +16,10 @@ import { RisksPanel } from "./results/RisksPanel";
 import { AuditPanel } from "./results/AuditPanel";
 import { PROFILES } from "@/lib/profiles";
 import { DashboardPanel } from "./results/DashboardPanel";
-import { NO_EDITS, applyEdits } from "@/lib/planEdits";
-import { usePlanEdits } from "@/lib/usePlanState";
+import { NO_EDITS, applyEdits, hasEdits } from "@/lib/planEdits";
+import { checklistKey, usePlanEdits } from "@/lib/usePlanState";
+import { shareUrl } from "@/lib/share";
+import { whatsappUrl } from "@/lib/reminders";
 import { todayIST } from "@/lib/today";
 
 
@@ -75,6 +77,28 @@ export function Results({ result: base, onEdit, mode = "judge", initialTab }: { 
     URL.revokeObjectURL(a.href);
   };
   const download = () => save(toMarkdown(result), "text/markdown", "md");
+  const [share, setShare] = useState<{ url: string; copied: "" | "ok" | "fail" } | null>(null);
+  const openShare = async () => {
+    if (share) return setShare(null);
+    let ticks: Record<string, boolean> = {};
+    try {
+      ticks = JSON.parse(localStorage.getItem(checklistKey(base)) ?? "{}");
+    } catch {
+      /* no ticks */
+    }
+    setShare({ url: await shareUrl(window.location.origin, { result: base, edits, ticks }), copied: "" });
+  };
+  useEffect(() => setShare(null), [edits]); // a link made before a change would be out of date
+  const copyLink = async () => {
+    if (!share) return;
+    let ok: "ok" | "fail" = "ok";
+    try {
+      await navigator.clipboard.writeText(share.url);
+    } catch {
+      ok = "fail";
+    }
+    setShare({ ...share, copied: ok });
+  };
   const downloadIcs = () => save(planToIcs(result), "text/calendar", "ics");
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
@@ -161,6 +185,9 @@ export function Results({ result: base, onEdit, mode = "judge", initialTab }: { 
       )}
 
       <div className="no-print flex flex-wrap gap-2">
+        <button onClick={openShare} aria-expanded={!!share} aria-controls="share-panel" className="rounded-lg bg-ink px-3 py-2 text-sm font-bold text-white hover:bg-mastermind">
+          Share plan
+        </button>
         <button onClick={copy} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
           {copied === "ok" ? "Copied as Markdown" : copied === "fail" ? "Copy blocked — use Download" : "Copy plan"}
         </button>
@@ -177,6 +204,28 @@ export function Results({ result: base, onEdit, mode = "judge", initialTab }: { 
           Edit inputs and re-plan
         </button>
       </div>
+
+      {share && (
+        <div id="share-panel" className="no-print rounded-xl border border-line bg-white p-4">
+          <p className="text-sm text-ink-2">
+            Anyone with this link can open a copy of the plan{hasEdits(edits) ? ", with your changes" : ""} and your checklist ticks. The plan travels inside the link; it isn&apos;t stored on our server. Later changes need a new link.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <input readOnly value={share.url} aria-label="Share link" onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 basis-56 truncate rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink-2" />
+            <button onClick={copyLink} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
+              {share.copied === "ok" ? "Link copied" : share.copied === "fail" ? "Copy blocked: select the link" : "Copy link"}
+            </button>
+            <a
+              href={whatsappUrl(`Here's the plan for ${result.input.eventType}:\n${share.url}`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg bg-[#1f8f4e] px-3 py-2 text-sm font-bold text-[#ffffff] hover:bg-[#177a41]"
+            >
+              Send on WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div>

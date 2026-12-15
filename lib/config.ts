@@ -50,3 +50,8 @@ export const GROQ_MAX_REQUEST_TOKENS = 7_000;
 export const GROQ_RETRY_DELAYS_MS = [0, 2000] as const;
 /** On a per-minute rate limit, wait for the time Groq asks for (once), up to this long. */
 export const GROQ_MAX_RATE_WAIT_MS = 35_000;
+
+// Share links & reminders (browser only)
+export const SHARE_MAX_LINK_CHARS = 60_000; // refuse to decode anything longer
+export const SHARE_MAX_JSON_BYTES = 400_000; // stop inflating past this (guards against compression bombs)
+export const REMINDER_WINDOW_DAYS = 7; // "this week's to-dos": overdue plus due within this many days
