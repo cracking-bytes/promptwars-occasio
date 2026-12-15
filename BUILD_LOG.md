@@ -101,4 +101,6 @@ I forwarded an organiser message: Cloud Run is allowed and gives roughly 5 bonus
 | Browser test: a 3-day wedding's catering line (₹10L, all functions) swapped as if it served one meal for 350 | Swap now keeps the planned plates/menu (price ratio) when replacing a per-plate listing, else prices per guest per function |
 | Browser test: "Outstation Guest Hotel Block" shown as a Venue on the dashboard | Stays, rooms and travel are excluded from vendor lines |
 | Accessibility audit extended to every results tab (seeded from a recorded run): found `<dt>/<dd>` outside `<dl>` in the Hampers metrics | Fixed; all results tabs now 0 axe violations |
-
+| Owner's real Jaipur wedding (100 guests, ₹10L) ended "Unresolved": a banquet venue package plus a separate catering line, still open after 2 rounds | New code rule `CATERING_DOUBLE_COUNTED` (`lib/validators/catering.ts`): a venue listed per plate (all catalog venues) or a line saying food is included, plus separate catering or a second food-inclusive venue for the same guests. Filed under the catering line's task, so the correction loop can actually remove it (an AI issue filed under the venue task left the catering line locked) |
+| Checked the rule against every recorded real run | No false positives; it caught the 15 Dec Lucknow live run (banquet listed ₹300/plate + caterer ₹850/plate × 300) |
+| Workhorse prompt 3.1: "food is paid once" rule | Real Jaipur reception run asking for "a banquet hall and a good caterer" booked the per-plate banquet only; Feasible with compromises, 7 calls, 74 s |

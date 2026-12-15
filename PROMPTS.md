@@ -117,7 +117,7 @@ Produce the task plan JSON now.`;
 }
 ```
 
-## Agent 2 — Workhorse (`workhorse@3.0`)
+## Agent 2 — Workhorse (`workhorse@3.1`)
 Source: [`lib/prompts/workhorse.ts`](lib/prompts/workhorse.ts)
 
 ### `WORKHORSE_SYSTEM`
@@ -190,6 +190,11 @@ and occasion; they are always preferred over estimates.
 - Vendor lines: "amount" must be at least the published minimum (priceMin × quantity for per_plate/per_day; priceMin
   for packages). A venue's capacity must fit the largest guest group.
 - In "basis", name the listing, e.g. "Listed: ₹650/plate × 320 plates (Vendor name)".
+- FOOD IS PAID ONCE: a venue priced per plate (every <catalog> venue is) already includes the menu for those guests.
+  Do not add a separate catering line for the same function; only extras the venue doesn't serve (live counter, cake,
+  bar). To use an external caterer for a function, its venue must be booked without food: an estimate line (empty
+  sourceId, never a per-plate listing) with "rental only" in its item. Code flags any food paid twice
+  (CATERING_DOUBLE_COUNTED).
 - HAMPERS: build each hamper from catalog products in "items" [{"sourceId","qty"}] (per hamper). Start from
   <catalog>.suggestedHamper when given; its total fits the per-hamper budget. unitCost = sum of item prices × qty.
 - Never invent ids. Anything not in <catalog> is an ESTIMATE: leave "sourceId" empty and give the reasoning in "basis",
@@ -281,6 +286,11 @@ and occasion; they are always preferred over estimates.
 - Vendor lines: "amount" must be at least the published minimum (priceMin × quantity for per_plate/per_day; priceMin
   for packages). A venue's capacity must fit the largest guest group.
 - In "basis", name the listing, e.g. "Listed: ₹650/plate × 320 plates (Vendor name)".
+- FOOD IS PAID ONCE: a venue priced per plate (every <catalog> venue is) already includes the menu for those guests.
+  Do not add a separate catering line for the same function; only extras the venue doesn't serve (live counter, cake,
+  bar). To use an external caterer for a function, its venue must be booked without food: an estimate line (empty
+  sourceId, never a per-plate listing) with "rental only" in its item. Code flags any food paid twice
+  (CATERING_DOUBLE_COUNTED).
 - HAMPERS: build each hamper from catalog products in "items" [{"sourceId","qty"}] (per hamper). Start from
   <catalog>.suggestedHamper when given; its total fits the per-hamper budget. unitCost = sum of item prices × qty.
 - Never invent ids. Anything not in <catalog> is an ESTIMATE: leave "sourceId" empty and give the reasoning in "basis",

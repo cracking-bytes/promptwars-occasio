@@ -16,7 +16,7 @@
 ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod_4-3E67B1?logo=zod&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-128_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-136_passing-6E9F18?logo=vitest&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-FFF312?logo=framer&logoColor=black)
 
 </div>
@@ -86,7 +86,7 @@ Occasio is a web app where you describe an occasion (what, when, how many guests
 | Principle | What it means in Occasio |
 |---|---|
 | **Specialised agents** | Three agents with separate system prompts, separate JSON schemas and separate jobs. The reviewer never writes the plan it reviews. |
-| **Code verifies, AI judges** | Arithmetic, overlaps, dates and coverage are checked by **33 deterministic rule codes**. Practicality and cultural completeness are left to the AI reviewer and labelled as AI judgements. |
+| **Code verifies, AI judges** | Arithmetic, overlaps, dates and coverage are checked by **35 deterministic rule codes**. Practicality and cultural completeness are left to the AI reviewer and labelled as AI judgements. |
 | **A real, bounded correction loop** | Issues go into a ledger. Workhorse revises **only the flagged tasks plus everything that depends on them**, then the **whole plan is re-validated**. At most 2 rounds and at most 7 model calls. |
 | **An honest verdict** | *Validated*, *Feasible with compromises* or *Unresolved constraints*, computed in code from what's still open. If something can't be fixed, you're told, by name. |
 | **Context-aware planning** | **Event Intelligence Profiles** inject category knowledge into all three agents and switch on category-specific validators. |
@@ -202,7 +202,7 @@ flowchart LR
     ORC["Orchestrator: state machine and issue ledger"]
     PRO[("Event Intelligence Profiles")]
     LLM["LLM layer: JSON schema, retries, fallback, repair"]
-    DV["Deterministic validators: 33 rule codes"]
+    DV["Deterministic validators: 35 rule codes"]
   end
   G[("Google Gemini: 3.5 Flash-Lite, fallback 3.1 Flash-Lite")]
   UI -- "JSON" --> API
@@ -245,7 +245,7 @@ sequenceDiagram
   API->>W: Tasks, profile and user data
   W-->>API: Full event plan
   loop Up to 2 correction rounds
-    API->>C: Run 33 rule codes
+    API->>C: Run 35 rule codes
     C-->>API: Findings (facts)
     API->>D: Plan, findings, previous issues
     D-->>API: Issues and compromises
@@ -349,7 +349,7 @@ type OrchestrationEvent =
 | AI | **Google Gemini** via `@google/genai` | JSON-schema constrained output; Flash-Lite is fast enough for a 7-call loop |
 | Validation | **Zod 4** | One schema for the API, LLM output and the Gemini response schema |
 | Charts | **Recharts** | Budget donut (lazy-loaded) |
-| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 128 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
+| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 136 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
 | Hosting | **Docker** → **Google Cloud Run** (`asia-south1`) | Scales to zero; capped at 2 instances |
 | Tooling | **sharp** · headless **Chromium** (DevTools Protocol) | Pre-resized images; real screenshots and the demo GIF in this README |
 
@@ -488,7 +488,7 @@ Details and honest notes: [SKILLS.md](SKILLS.md).
 - **Browser testing** on desktop, ~1000 px and 375 px mobile: fixed horizontal overflow, an SSR hydration mismatch, and a stale-chunk dev issue.
 
 ```bash
-npm test               # 128 tests
+npm test               # 136 tests
 npm run test:coverage  # coverage report
 npm run lint           # ESLint, zero warnings
 npm run typecheck

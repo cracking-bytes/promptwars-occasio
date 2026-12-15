@@ -13,12 +13,14 @@ import { checkChecklistDates } from "./checklist";
 import { checkRequiredSections, checkTaskCoverage } from "./structure";
 import { runProfileValidators } from "./profile";
 import { runCatalogValidators } from "./catalog";
+import { checkDoubleCatering } from "./catering";
 import { type Catalog, getCatalog } from "../catalog";
 
 export { budgetTotals, fmtMoney } from "./money";
 export { checkBudgetLimit, checkDuplicateLines, checkMonetaryValues, checkPerGuestSpend } from "./budget";
 export { checkScheduleConflicts, checkScheduleTimes } from "./schedule";
 export { checkChecklistDates } from "./checklist";
+export { checkDoubleCatering } from "./catering";
 export { checkRequiredSections, checkTaskCoverage } from "./structure";
 export { affectedTasks, validateTaskGraph } from "./graph";
 
@@ -41,6 +43,7 @@ export function runAllValidators(
     ...checkTaskCoverage(plan, tasks),
     ...runProfileValidators(plan, input, input.category ?? guessProfile(input.eventType)),
     ...runCatalogValidators(plan, input, catalog),
+    ...checkDoubleCatering(plan, input, catalog),
   ];
 }
 
@@ -61,6 +64,7 @@ export const VALIDATOR_CATALOG: { code: string; what: string; kind: "rule" | "he
   { code: "ADVANCE_INVALID", what: "Vendor advances are between 0 and the line cost", kind: "rule" },
   { code: "HAMPERS_*", what: "Hampers meet the requested count and their cost is in the budget", kind: "rule" },
   { code: "CATALOG_*", what: "Cited products and vendors exist; amounts respect listed prices", kind: "rule" },
+  { code: "CATERING_DOUBLE_COUNTED", what: "Food isn't paid for twice: no separate catering for guests whose venue price already includes it", kind: "rule" },
   { code: "VENDOR_CAPACITY", what: "A cited venue's listed capacity fits the guests", kind: "rule" },
   { code: "HAMPER_OVER_UNIT_COST", what: "Sourced hamper items fit inside the hamper's unit cost", kind: "rule" },
   { code: "PROHIBITED_ITEM", what: "No dowry items (illegal in India) in wedding plans", kind: "rule" },

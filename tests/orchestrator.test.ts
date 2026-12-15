@@ -83,6 +83,28 @@ describe("orchestration", () => {
     expect(calls[3].user).toMatch(/<kept_items>[\s\S]*Auditorium & AV[\s\S]*<\/kept_items>/);
   });
 
+  it("food paid twice is caught by code, filed under the catering task, and fixed in the next round", async () => {
+    const draft = goodPlan();
+    draft.budget.lines[0] = { ...draft.budget.lines[0], item: "Banquet hall package incl. veg buffet" }; // T1 venue, food included
+    // B2 "Lunch & snacks" (T2) pays for the same food again
+    const fixed = goodPlan();
+    fixed.budget.lines[0] = draft.budget.lines[0];
+    fixed.budget.lines[1] = { ...fixed.budget.lines[1], item: "Live chaat counter", amount: 20_000 };
+    const { p, calls } = run({
+      mastermind: [j(taskPlan)],
+      workhorse: [j(draft), j(revisionFrom(fixed, ["Dropped the separate lunch catering; the banquet menu covers it"]))],
+      critic: [j(cleanReview), j(cleanReview)],
+    });
+    const r = await p;
+    const f = r.rounds[0].codeFindings.find((x) => x.code === "CATERING_DOUBLE_COUNTED")!;
+    expect(f.taskId).toBe("T2");
+    expect(r.rounds[0].revisedTasks).toContain("T2");
+    expect(calls[3].user).toContain("already includes"); // the revision prompt carries the code finding
+    const issue = r.issues.find((i) => i.rule === "CATERING_DOUBLE_COUNTED")!;
+    expect(issue.status).toBe("resolved");
+    expect(r.status).not.toBe("unresolved");
+  });
+
   it("conflicting schedule is detected by code and sent for revision", async () => {
     const clash = goodPlan();
     clash.schedule[3].start = "09:30"; // prize ceremony overlaps opening

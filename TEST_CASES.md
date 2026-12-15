@@ -2,13 +2,13 @@
 
 Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
 
-## 1. Automated tests (`npm test`, Vitest, mocked LLM): **128 / 128 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics)
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **136 / 136 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics, double-catering rule)
 
 Also: `tests/route-stream.test.ts` (2: full NDJSON stream with stages in order ending in a computed verdict; mid-run model failure ends in a retryable error with no plan) · `tests/components.test.tsx` (6: wizard validation with aria-invalid, example to Review to submit, occasion radios; dashboard User vs Judge tabs, arrow-key tab navigation, verdict status) · `tests/storage-export.test.ts` (3).
 
 Also: `tests/api.test.ts` (6: non-JSON 400, oversized 413, field errors, past date and bad function day, missing key fails safely with 500, rate limit 429 on the 7th plan) · `tests/ratelimit.test.ts` (3) · `tests/planForm.test.ts` (5: both examples valid end to end, missing essentials, function mistakes, hamper payload, error-message mapping).
 
-Files: `tests/validators.test.ts` (21) · `tests/profiles.test.ts` (16: profile registry, input consistency, functions, venue double-booking, vendor advances, dowry, hampers) · `tests/orchestrator.test.ts` (12).
+Files: `tests/catering.test.ts` (7: venue listed per plate + external caterer flagged under the catering task; a venue line that says food is included; the same banquet budgeted twice; different functions, extras such as cake/bar/live counter, rental-only venues, guest hotel blocks and "venue and decor for the dinner" not flagged) · `tests/validators.test.ts` (21) · `tests/profiles.test.ts` (16: profile registry, input consistency, functions, venue double-booking, vendor advances, dowry, hampers) · `tests/orchestrator.test.ts` (12).
 
 | Area | Test | Expected | Actual |
 |---|---|---|---|
@@ -38,6 +38,7 @@ Files: `tests/validators.test.ts` (21) · `tests/profiles.test.ts` (16: profile 
 | | malformed output | one repair call containing `<validation_errors>` → success; warning event emitted | ✅ |
 | | malformed twice | rejects with a retryable error, **no plan produced** | ✅ |
 | | API failure | error propagates (UI shows retry) | ✅ |
+| | food paid twice | `CATERING_DOUBLE_COUNTED` filed under the catering task (T2), T2 revised, issue resolved, plan not Unresolved | ✅ |
 | | cyclic task graph | Mastermind re-plans | ✅ |
 | | prompt injection in preferences | stays inside `<user_data>` | ✅ |
 | | merge | untouched tasks kept, revised replaced, ids renumbered | ✅ |
