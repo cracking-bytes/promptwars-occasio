@@ -17,8 +17,13 @@
 |---|---|---|
 | v1.0 | Initial prompts | — |
 | v1.1 | Guest hours vs. venue availability defined in Workhorse **and** Critic; the budget task is covered by the budget section; critic forbidden from inventing facts and then flagging them | Birthday run: Workhorse invented a ₹0 line; critic invented a venue-access rule (`docs/runs/2026-12-09_birthday_v1.0-prompts.ndjson`) |
-| scout@1.0 | New helper prompt: reads live search results and extracts vendors with prices. Code keeps a listing only if its name, price and city appear on the cited page, and the link always comes from the search result | Occasio 2.0 live lookup (Tavily + Groq) |
 | v1.2 | Critic must converge (round ≥2 verifies fixes; new issues only if critical or caused by the revision). Revise prompt forbids duplicating items of non-revised tasks | Workshop run duplicated a speaker fee; critic kept moving the goalposts |
+| v2.0 | Event Intelligence Profiles injected into all three agents as `<event_profile>` (requirements, cultural context, guardrails, no dowry, no stereotyped roles) | Occasio's context-aware pivot: an Indian wedding plans nothing like a tech fest |
+| v2.1 (mastermind@2.1) | Hampers & giveaways workstream: Mastermind plans it when `wantsHampers` is set; Workhorse fills `hampers[]` with recipients, contents, unit cost and handover | New feature, checked by the `HAMPERS_*` rules |
+| v2.2 | Revisions receive `<kept_items>` (everything outside the revised tasks) so they don't re-add it | Real wedding run: a revision duplicated an accommodation line (`docs/runs/2026-12-09_indian-wedding-hampers_v2.1-prompts.ndjson`) |
+| v3.0 (workhorse@3.0, devils-advocate@3.0) | `<catalog>` block of real listings: budget lines and hampers may cite a `sourceId`, and code recomputes every cited amount. The critic also judges whether sourced choices suit the guests | Occasio 2.0: real prices instead of guesses |
+| scout@1.0 | New helper prompt: reads live search results and extracts vendors with prices. Code keeps a listing only if its name, price and city appear on the cited page, and the link always comes from the search result | Occasio 2.0 live lookup (Tavily + Groq) |
+| workhorse@3.1 | "Food is paid once": no separate catering next to a per-plate venue; an external caterer needs a rental-only venue estimate | Owner's real Jaipur wedding ended Unresolved with a banquet package plus a separate caterer (also caught by the new `CATERING_DOUBLE_COUNTED` code rule) |
 
 ## Data flow
 ```

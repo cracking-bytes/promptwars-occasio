@@ -24,4 +24,19 @@ A web app where the user enters **event type, date, budget, guests** (+ optional
 | A10 | Copy / download Markdown, print | Implemented |
 | A11 | Errors (API failure, malformed output, rate limit) handled; no fake plan on failure | Implemented + tested |
 | A12 | API key server-side only; rate limiting; input bounds | Implemented |
-| A13 | Public deployment | See README |
+| A13 | Public deployment | Live on Google Cloud Run (see README) |
+
+## Later additions (Occasio)
+| # | Criterion | Status |
+|---|---|---|
+| B1 | Event Intelligence Profiles injected into all agents; category validators (functions, venue double-booking, advances, hampers, dowry) | Implemented + tested |
+| B2 | Hampers & giveaways as a first-class plan section, covered by the gift budget | Implemented + tested |
+| B3 | User and Judge views; saved plans in the browser | Implemented |
+| B4 | Real published prices: catalog of vendors and products with source links; cited amounts recomputed by code | Implemented + tested |
+| B5 | Optional live vendor lookup, kept only when name, price and city are on the page; Groq backup model | Implemented + tested |
+| B6 | What-if, vendor swaps, quote tracker, re-checked by code without a model call | Implemented + tested |
+| B7 | Event dashboard (tab and `/dashboard` page) | Implemented |
+| B8 | No catering paid twice (`CATERING_DOUBLE_COUNTED`) | Implemented + tested |
+| B9 | Share link with no server storage, validated on open | Implemented + tested |
+| B10 | WhatsApp reminders per checklist item and as a digest | Implemented + tested |
+| B11 | Calendar export (.ics) | Implemented + tested |

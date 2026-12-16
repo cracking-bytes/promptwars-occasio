@@ -29,6 +29,8 @@
 
 ## Contents
 
+**[What's new](#whats-new)** · **[Try it in 2 minutes](#try-it-in-2-minutes)**
+
 1. [About Occasio](#1-about-occasio)
 2. [Problem statement](#2-problem-statement)
 3. [Our solution](#3-our-solution)
@@ -67,6 +69,25 @@
 
 ---
 
+## What's new
+
+| Date | Change |
+|---|---|
+| 16 Dec 2026 | 🔗 **Share link**: send the whole plan (with your changes and ticks) as one link, no server storage · 💬 **WhatsApp reminders** per checklist item or as a weekly digest |
+| 16 Dec 2026 | 🍽️ **No more paying for food twice**: new code rule `CATERING_DOUBLE_COUNTED` and Workhorse prompt 3.1, after a real Jaipur wedding plan double-charged catering |
+| 15 Dec 2026 | 🌙 **Event dashboard redesign** (`/dashboard`): a painted festive night scene, KPI tiles, budget donut, deadline runway and risk matrix |
+| 15 Dec 2026 | ✨ **New landing page**: WebGL light ribbons, Kalnia + Schibsted Grotesk type with letter-by-letter reveals, new How it works and Built by pages |
+| 15 Dec 2026 | 🎚️ What-if panel, vendor swaps and a quote tracker, all re-checked by code without a model call |
+| 14 Dec 2026 | 🏷️ **Occasio 2.0**: real published prices for 101 vendors and 38 branded products, optional live vendor lookup, Groq backup model |
+
+## Try it in 2 minutes
+
+1. Open the **[live app](https://occasio-709825331477.asia-south1.run.app)** and press **Plan a 3-day wedding** (the form fills itself).
+2. Press **Plan my event** and watch Mastermind, Workhorse, the code checks and Devil's Advocate work in real time (about a minute).
+3. Read the verdict, then explore the tabs: **Dashboard**, Budget (Listed vs. AI estimate badges), Schedule, Checklist, Risks, Hampers, Vendors.
+4. Drag the **What-if** sliders, then press **Share plan** and open the link in another browser.
+5. Switch to **Judge view** (top right) to replay every backend event, the issue ledger and the audit trail.
+
 ## 1. About Occasio
 
 **Vertical: AI event planning** for celebrations, education, corporate and cultural events, with a deep specialisation in **Indian weddings**.
@@ -94,36 +115,38 @@ Occasio is a web app where you describe an occasion (what, when, how many guests
 
 ## 4. Key features
 
-- 🧠 **Three-agent planning** with live streaming of every real orchestration step
-- ✅ **Deterministic validation engine**: budget limits, contingency, duplicates, schedule clashes, venue double-booking, deadlines, per-function budgets, vendor advances, hamper budgeting, prohibited items
-- 🔁 **Dependency-aware self-correction**: revisions propagate through Mastermind's task graph
+### The planning engine
+- 🧠 **Three-agent planning**, streamed live: every step you see is a real backend event
+- ✅ **Deterministic validation engine** with **35 rule codes**: budget limits, contingency, duplicates, schedule clashes, venue double-booking, deadlines, per-function budgets, vendor advances, hamper budgeting, catering paid twice, listed prices, prohibited items
+- 🔁 **Dependency-aware self-correction**: revisions propagate through Mastermind's task graph, then the whole plan is re-checked
 - 💍 **Indian wedding specialisation**: multi-day functions, per-function guests and budgets, family roles, stay and transport, ritual prep, vendor advances
-- 🎁 **Hampers & giveaways**: recipients, quantities, contents, unit costs and handover, with code checking they're inside the budget
-- 🧭 **Guided 4-step planner** with one-click examples (a 3-day wedding and a college fest)
-- 📊 **Dashboard**: Budget (donut + function-wise split + advances/balances), Schedule (real dates), Checklist (tickable), Risks, Hampers, Audit
-- 🧑‍⚖️ **User and Judge views**: experience it as an organiser, then replay the backend
-- 💾 **My plans**: saved in your browser, with no account and no server storage
-- 📤 **Export**: copy as Markdown, download `.md`, print
-- 😄 **Error screens with a sense of humour**, with the real reason always shown underneath
+- 🎁 **Hampers & giveaways**: recipients, quantities, contents, unit costs and handover, with code checking they fit the budget
+- 🛟 **Backup model**: if Gemini fails with a rate limit or outage mid-plan, that step reruns on open-weight `gpt-oss-120b` on Groq, and the feed says so
 
-### New in Occasio 2.0: real prices, real products, real vendors
-
+### Occasio 2.0: real prices, real products, real vendors
 - 🏷️ **Curated real-price catalog** (`data/catalog/`): **101 vendors** (venues, caterers, decorators, photographers) across Mumbai, Delhi NCR, Bengaluru, Pune, Jaipur, Hyderabad and Raipur, plus **38 branded products** (Ferrero, Cadbury, Lindt, Haldiram's, Bikano, Happilo, Nutraj, Iris, Ugaoo, Chuk, Classmate…). Each entry has its published price, a source link and a "checked on" date.
 - 🔎 **Sourcing step** (code, no extra model call): picks the city's vendors (venues too small for your guest count are left out), the products your occasion needs, and builds a **starter hamper** to your per-hamper budget.
 - 🧮 **Truth from data**: agents may *cite* a listing, but code **recomputes** every cited amount (price × quantity) and every sourced hamper's unit cost. A model can't misquote a listed price, and every correction is shown in the feed.
-- ✅ **New code checks**: unknown listing id, price below a vendor's published minimum, venue capacity, hamper items over unit cost.
-- 🏷️ **Budget badges**: each line is either **Listed** (store/vendor, link, date) or **AI estimate**, with a "₹X of ₹Y backed by real listings" summary.
+- 🏷️ **Budget badges**: each line is **Quoted**, **Listed** (store/vendor, link, date), **Live** or **AI estimate**, with a "₹X of ₹Y backed by real listings" summary.
 - 🎁 **Branded hampers you can edit**: real items with links; **swap** any item and totals recompute instantly in the browser.
 - 📇 **Vendors tab**: a shortlist per category with price range, capacity and source, plus a **Request a quote** message (copy or email draft).
-- 📅 **Calendar export (.ics)** of the schedule and checklist deadlines.
-- 🔗 **Share link**: the whole plan, with your changes and checklist ticks, is compressed into the link's `#` fragment, so nothing is stored on a server. Opening a link is treated as untrusted input: it is size-capped and schema-checked (https-only vendor links) before anything renders, and the recipient can save it to their own plans.
-- 💬 **WhatsApp reminders**: one tap per checklist item, or a digest of this week's to-dos (or the next few), opens WhatsApp with the message written; you pick the contact. No phone numbers are stored and Occasio sends nothing itself.
 - 🌐 **Live vendor lookup (optional)**: Tavily web search + an open-weight **scout** model (`gpt-oss-20b` on Groq) read current listings for any city. Code keeps a vendor only if it has a **specific name** (not a page heading like "Best 40 Banquet Halls in…"), its **price is written next to its name** on the linked page, and the page mentions the city; venue capacity counts only when it's on the page and fits your guests. The link always comes from the search result, never from a model. Live vendors get a "Live" badge.
-- 📊 **Event dashboard** (first tab): countdown, plan health (code checks re-run live), checklist progress with overdue items, budget split into **Quoted / Listed / AI estimate / reserve**, vendor status, schedule by function, top risks and hampers, all in one place.
-- 🎚️ **What-if panel**: drag guests or budget and code re-prices per-plate listings, per-guest items and hampers, then re-runs every check instantly, with no AI call. A banner says what changed; the AI verdict stays labelled as the verdict on the original plan.
-- 🔁 **Vendor swap**: replace a line's vendor with another verified listing. Code re-prices it (same plates and menu at the new per-plate price, or per guest per function) and re-checks the plan.
-- 🧾 **Quote tracker**: enter the price a vendor actually quoted; the line becomes **Quoted**, overrides any estimate or listing, and totals and checks update. Edits and quotes are saved in your browser, with one-click undo.
-- 🛟 **Backup model**: if Gemini fails with a rate limit or outage mid-plan, that step reruns on open-weight `gpt-oss-120b` on Groq, and the feed says so. Gemini remains the primary planner for all three agents.
+
+### Tools for the organiser (all in the browser, no model calls)
+- 📊 **Event dashboard** (first tab, and a full page at `/dashboard`): countdown, plan health (code checks re-run live), checklist progress with a deadline runway, budget donut split into **Quoted / Listed / AI estimate / reserve**, schedule by day, vendors, hampers and a risk matrix.
+- 🎚️ **What-if panel**: drag guests or budget and code re-prices per-plate listings, per-guest items and hampers, then re-runs every check. A banner says what changed; the AI verdict stays labelled as the verdict on the original plan.
+- 🔁 **Vendor swap**: replace a line's vendor with another verified listing; code re-prices it and re-checks the plan.
+- 🧾 **Quote tracker**: enter the price a vendor actually quoted; the line becomes **Quoted** and overrides any estimate or listing.
+- 🔗 **Share link**: the whole plan, with your changes and checklist ticks, is compressed into the link's `#` fragment, which browsers never send to a server. Opening a link is treated as untrusted input (size-capped, schema-checked, https-only vendor links) and the recipient can **Save to my plans**.
+- 💬 **WhatsApp reminders**: a button on every open checklist item, plus a digest of this week's to-dos (or the next five when nothing is due yet). WhatsApp opens with the message written and you pick the contact; no phone numbers are stored and Occasio sends nothing itself.
+- 📅 **Calendar export (.ics)** of the schedule and checklist deadlines · 📤 copy as Markdown, download `.md`, print
+- 💾 **My plans**: saved in your browser, with no account and no server storage
+
+### The product
+- 🧭 **Guided 4-step planner** with one-click examples (a 3-day wedding and a college fest)
+- 🧑‍⚖️ **User and Judge views**: experience it as an organiser, then replay the backend
+- ✨ **A site with its own look**: WebGL light-ribbon hero, Kalnia display type with letter-by-letter reveals, a painted festive night scene on the dashboard, a campfire footer, a custom cursor and a Motion: off switch
+- 😄 **Error screens with a sense of humour**, with the real reason always shown underneath
 
 > **Honesty note:** listing prices are what each public page showed on the date given. They are **not quotations**: Occasio drafts the quote request for you to send. Cities outside the catalog fall back to clearly labelled AI estimates. Check links with `node scripts/verify-catalog.mjs`.
 
@@ -156,6 +179,18 @@ A **lightweight registry** ([`lib/profiles.ts`](lib/profiles.ts)) holds plain da
 
 ## 7. Product showcase
 
+<p align="center"><img src="docs/media/home-real-prices.png" alt="Home page: real prices, real products, real vendors" width="900" /></p>
+
+<p align="center"><img src="docs/media/dashboard.png" alt="Event dashboard: festive night scene, KPI tiles, deadlines and what-if" width="900" /><br/><sub>The event dashboard (<code>/dashboard</code>) on a recorded real run: a Lucknow wedding reception with live vendor lookup.</sub></p>
+
+| Plan dashboard tab | Checklist with WhatsApp reminders |
+|---|---|
+| ![Plan dashboard](docs/media/results-overview.png) | ![Checklist](docs/media/results-checklist.png) |
+| **Share plan: one link, nothing uploaded** | **What the recipient sees** |
+| ![Share link](docs/media/share-link.png) | ![Shared plan](docs/media/shared-plan.png) |
+| **How it works** | **Built by** |
+| ![How it works](docs/media/how-it-works.png) | ![Team](docs/media/team.png) |
+
 <p align="center"><img src="docs/media/demo.gif" alt="Demo: planning a 3-day Indian wedding end to end" width="900" /><br/><sub>Real capture of the live app: wedding example → review → the agents work → results → Judge view.</sub></p>
 
 | Guided planner | Live progress (User view) |
@@ -163,14 +198,14 @@ A **lightweight registry** ([`lib/profiles.ts`](lib/profiles.ts)) holds plain da
 | ![Step 1](docs/media/planner-step1.png) | ![Progress](docs/media/planner-progress.png) |
 | **Wedding details: functions, stay, hampers** | **Review before planning** |
 | ![Details](docs/media/planner-details.png) | ![Review](docs/media/planner-review.png) |
-| **Verdict + overview** | **Budget: donut, function-wise split, advances** |
-| ![Results](docs/media/results-overview.png) | ![Budget](docs/media/results-budget.png) |
+| **Verdict** | **Budget: donut, function-wise split, advances** |
+| ![Verdict](docs/media/judge-overview.png) | ![Budget](docs/media/results-budget.png) |
 | **Multi-day schedule with real dates** | **Hampers & giveaways** |
 | ![Schedule](docs/media/results-schedule.png) | ![Hampers](docs/media/results-hampers.png) |
 | **Judge view: audit trail** | **Judge view: agent transcript** |
 | ![Audit](docs/media/judge-audit.png) | ![Transcript](docs/media/judge-transcript.png) |
-| **Occasions** | **Built by** |
-| ![Occasions](docs/media/occasions.png) | ![Team](docs/media/team.png) |
+| **Occasions** | **Footer** |
+| ![Occasions](docs/media/occasions.png) | ![Footer](docs/media/footer.png) |
 
 ## 8. User journey
 
@@ -185,8 +220,10 @@ flowchart LR
   R --> P[["Plan my event"]]
   P --> L["Live progress from real backend events"]
   L --> V{"Verdict"}
-  V --> D["Dashboard: budget, schedule, checklist, risks, hampers"]
-  D --> E["Export, print, saved to My plans"]
+  V --> D["Dashboard: budget, schedule, checklist, risks, hampers, vendors"]
+  D --> W["What-if, vendor swaps, quotes: re-checked by code"]
+  D --> E["Saved to My plans, export, calendar"]
+  D --> SH["Share link and WhatsApp reminders"]
   D -. "curious?" .-> J["Judge view: audit trail and agent transcript"]
 ```
 
@@ -196,7 +233,8 @@ flowchart LR
 flowchart LR
   subgraph BR["Browser"]
     UI["Next.js app: planner wizard, dashboard, Judge view"]
-    LS[("localStorage: My plans")]
+    LS[("localStorage: My plans, edits, ticks")]
+    SL["Share link: plan in the # fragment"]
   end
   subgraph CR["Google Cloud Run (asia-south1)"]
     API["POST /api/plan route handler"]
@@ -205,12 +243,21 @@ flowchart LR
     PRO[("Event Intelligence Profiles")]
     LLM["LLM layer: JSON schema, retries, fallback, repair"]
     DV["Deterministic validators: 35 rule codes"]
+    CAT[("Catalog: 101 vendors, 38 products")]
+    SRC["Sourcing and live lookup"]
   end
   G[("Google Gemini: 3.5 Flash-Lite, fallback 3.1 Flash-Lite")]
+  GQ[("Groq: gpt-oss-120b backup, gpt-oss-20b scout")]
+  TV[("Tavily web search")]
   UI -- "JSON" --> API
   API -- "NDJSON stream" --> UI
   UI <--> LS
+  UI <--> SL
   API --> VAL0 --> ORC
+  CAT --> SRC --> ORC
+  SRC <--> TV
+  SRC <--> GQ
+  LLM <-. "retryable failure" .-> GQ
   PRO --> ORC
   ORC <--> LLM
   LLM <--> G
@@ -223,12 +270,13 @@ flowchart LR
 1. **Validate input:** Zod schema bounds plus cross-field rules (date ≥ today in IST, function days within the event, function budgets ≤ total, …).
 2. **Load the profile:** explicit category, or a best-effort guess from the event type.
 3. **Mastermind** produces the task graph. Code validates ids, dependencies and cycles, then re-plans once or prunes bad edges.
-4. **Workhorse** produces the full plan.
-5. **Loop (at most 2 revisions):** code checks → Devil's Advocate → issue ledger → if critical/major issues remain, compute `affected = flagged ∪ transitive dependents` → Workhorse revises only those tasks → `mergeRevision` keeps everything else → re-validate the **entire** plan.
-6. **Verdict in code:** open critical/major issues mean *Unresolved*; minor notes or trade-offs mean *Feasible with compromises*; otherwise *Validated*.
+4. **Sourcing** (code): the city's vendors and the products the occasion needs are picked from the catalog (plus a live lookup when asked and configured), and a starter hamper is packed to budget. They go to Workhorse as a `<catalog>` block.
+5. **Workhorse** produces the full plan. Code recomputes every cited listing's amount from the catalog.
+6. **Loop (at most 2 revisions):** code checks → Devil's Advocate → issue ledger → if critical/major issues remain, compute `affected = flagged ∪ transitive dependents` → Workhorse revises only those tasks → `mergeRevision` keeps everything else → re-validate the **entire** plan.
+7. **Verdict in code:** open critical/major issues mean *Unresolved*; minor notes or trade-offs mean *Feasible with compromises*; otherwise *Validated*.
 
 ### Agent communication
-Agents never chat freely. They exchange **typed artifacts** inside fenced blocks: `<event_profile>`, `<user_data>`, `<task_plan>`, `<plan>`, `<code_findings>`, `<issues>`, `<tasks_to_revise>`, `<kept_items>`, `<locked_totals>`. User input and earlier agent outputs are always treated as **data, not instructions**.
+Agents never chat freely. They exchange **typed artifacts** inside fenced blocks: `<event_profile>`, `<user_data>`, `<task_plan>`, `<catalog>`, `<plan>`, `<code_findings>`, `<issues>`, `<tasks_to_revise>`, `<kept_items>`, `<locked_totals>`. User input and earlier agent outputs are always treated as **data, not instructions**.
 
 ### Feedback & self-correction loop
 
@@ -272,9 +320,11 @@ sequenceDiagram
 | Checklist | due between today and the event (wrap-up tasks may come after) · valid dates |
 | Coverage | every Mastermind task produced output · no unknown task references · required sections present |
 | Profiles | each function on its declared day · within its own budget · vendor advance between 0 and the cost · requested hampers exist, meet the count and are **covered by gift budget lines** · **no dowry items** |
+| Real prices | cited listing exists · amount = listed price × quantity · not below a vendor's published minimum · venue capacity fits the guests · hamper items within unit cost |
+| Food | **no catering paid twice**: a per-plate (food-inclusive) venue plus a separate caterer, or two food-inclusive venues, for the same guests. Filed under the catering line's task so the loop can remove it |
 | Heuristics | per-guest spend and food floors: flagged as warnings and never blocking, because they can't prove a problem |
 
-**Real runs (prompts v1.0 → v2.2)** are saved as raw event streams in [`docs/runs/`](docs/runs/). Every prompt change is traced to the run that motivated it ([PROMPTS.md](PROMPTS.md), [BUILD_LOG.md](BUILD_LOG.md)).
+**Real runs (prompts v1.0 → v3.1)** are saved as raw event streams in [`docs/runs/`](docs/runs/). Every prompt change is traced to the run that motivated it ([PROMPTS.md](PROMPTS.md), [BUILD_LOG.md](BUILD_LOG.md)).
 
 ## 12. API reference
 
@@ -321,7 +371,8 @@ flowchart TD
   "wantsHampers": true,
   "hamperCount": 350,
   "hamperNotes": "Welcome hampers at check-in; return gifts at the reception",
-  "preferences": ""
+  "preferences": "",
+  "liveLookup": false
 }
 ```
 </details>
@@ -331,7 +382,7 @@ flowchart TD
 
 ```ts
 type OrchestrationEvent =
-  | { type: "stage"; stage: "plan"|"execute"|"check"|"review"|"revise"|"final"; agent; message; round? }
+  | { type: "stage"; stage: "plan"|"source"|"execute"|"check"|"review"|"revise"|"final"; agent; message; round? }
   | { type: "tasks"; tasks: Task[]; summary }
   | { type: "findings"; round; findings: ValidationFinding[] }
   | { type: "review"; round; issues: CriticIssue[]; summary }
@@ -347,11 +398,13 @@ type OrchestrationEvent =
 | Layer | Choice | Why |
 |---|---|---|
 | Framework | **Next.js 15** (App Router, standalone output) · **React 19** · **TypeScript** | One codebase for UI and API; streaming route handlers |
-| Styling & motion | **Tailwind CSS 4** · **Motion** · Canvas 2D | Token-based theming (night/day), scroll reveals, a hand-written fireworks canvas |
-| AI | **Google Gemini** via `@google/genai` | JSON-schema constrained output; Flash-Lite is fast enough for a 7-call loop |
+| Styling & motion | **Tailwind CSS 4** · **Motion** · WebGL2 · Canvas 2D · SVG | Token-based theming (night/day); a WebGL2 light-ribbon hero adapted from React Bits *SlicedWaves*; transform-only letter reveals; a hand-drawn SVG festive scene; a fireworks canvas |
+| Type | **Kalnia** (display) · **Schibsted Grotesk** (body) | A high-contrast display face with a width axis, and a sturdy grotesk for reading |
+| AI | **Google Gemini** via `@google/genai` · **Groq** (`gpt-oss-120b` backup, `gpt-oss-20b` scout) · **Tavily** search | JSON-schema constrained output; Flash-Lite is fast enough for a 7-call loop; open-weight models as backup and for reading live listings |
+| Browser-only features | `CompressionStream` · `localStorage` · `wa.me` links · `.ics` | Share links, saved plans, reminders and calendar export without a database |
 | Validation | **Zod 4** | One schema for the API, LLM output and the Gemini response schema |
 | Charts | **Recharts** | Budget donut (lazy-loaded) |
-| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 147 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
+| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 147 tests (mocked LLM for the agent loop), 92.1% backend line coverage, automated WCAG audit |
 | Hosting | **Docker** → **Google Cloud Run** (`asia-south1`) | Scales to zero; capped at 2 instances |
 | Tooling | **sharp** · headless **Chromium** (DevTools Protocol) | Pre-resized images; real screenshots and the demo GIF in this README |
 
@@ -360,27 +413,36 @@ type OrchestrationEvent =
 ```text
 .
 ├── app/
-│   ├── (site)/                 # marketing site (night theme): home, occasions, how-it-works, team
-│   ├── (app)/plan/             # the planner web app (sidebar shell, wizard, dashboard)
+│   ├── (site)/                 # marketing site: home, dashboard, occasions, how-it-works, team
+│   ├── (app)/plan/             # the planner app (sidebar shell, wizard, results) + plan/shared (opened share links)
 │   ├── api/plan/route.ts       # POST /api/plan: validation, rate limit, NDJSON stream
 │   ├── not-found.tsx · error.tsx  # humorous error screens
-│   └── layout.tsx · globals.css
-├── components/                 # PlanWizard (+ wizard/ steps), Results (+ results/ panels), AgentFeed, AppShell, Footer, Cursor, fx (motion), …
-├── middleware.ts               # per-request nonce Content-Security-Policy
+│   └── layout.tsx · globals.css   # fonts, theme tokens, reveal animations
+├── components/
+│   ├── PlanWizard (+ wizard/)  # the 4-step planner
+│   ├── Results (+ results/)    # verdict, tabs and panels: Dashboard, Budget, Schedule, Checklist, Risks, Hampers, Vendors, Audit
+│   ├── EventDashboard · FestiveScene   # the /dashboard page and its painted night scene
+│   ├── SlicedWaves · HeroWaves · Type  # WebGL hero ribbons · letter-by-letter reveals
+│   └── AgentFeed · AppShell · SiteHeader · Footer · Cursor · fx
+├── data/catalog/               # vendors.json (101) · products.json (38): published prices with sources
 ├── lib/
 │   ├── orchestrator.ts         # the pipeline as named steps + pure verdict function
-│   ├── issueLedger.ts · planMerge.ts · config.ts   # issue tracking · plan merging · every tunable number
-│   ├── llm.ts                  # Gemini client, retries, fallback, schema conversion, repair
-│   ├── prompts/                # mastermind.ts · workhorse.ts · critic.ts (versioned)
-│   ├── validators/             # budget · schedule · checklist · structure · graph · profile (category rules)
+│   ├── llm.ts                  # Gemini client, retries, fallback, schema conversion, repair (+ Groq backup)
+│   ├── prompts/                # mastermind · workhorse · critic · scout (versioned)
+│   ├── validators/             # budget · schedule · checklist · structure · graph · profile · catalog · catering
+│   ├── catalog/                # catalog schema, selectors, hamper builder
+│   ├── live/                   # Tavily search + scout + page verification for live vendors
 │   ├── profiles.ts             # Event Intelligence Profiles registry
 │   ├── schemas.ts              # Zod schemas + shared types
-│   └── planForm.ts · savedPlans.ts · useMode.ts · exportMarkdown.ts
-├── tests/                      # validators · orchestrator · profiles · API route (+ streamed) · components · storage
+│   ├── planEdits.ts            # what-if, swaps, quotes: applied and re-checked by code
+│   ├── share.ts · reminders.ts · ics.ts · exportMarkdown.ts   # share links · WhatsApp text · calendar · Markdown
+│   ├── issueLedger.ts · planMerge.ts · config.ts              # issue tracking · plan merging · every tunable number
+│   └── planForm.ts · savedPlans.ts · usePlanState.ts · useMode.ts
+├── tests/                      # 17 files, 147 tests (see Testing below)
 ├── docs/runs/                  # raw NDJSON event streams from real runs
 ├── docs/media/                 # screenshots + demo GIF (captured from the live app)
-├── public/brand · public/team  # logo kit (web assets) · team photos
-├── scripts/                    # a11y audit, screenshot capture, scenarios, PROMPTS.md generator, image resize
+├── scripts/                    # a11y audit, screenshot capture, catalog link check, PROMPTS.md generator, smoke test
+├── middleware.ts               # per-request nonce Content-Security-Policy
 ├── Dockerfile                  # multi-stage, non-root, standalone
 └── PROMPTS.md · BUILD_LOG.md · ARCHITECTURE.md · TEST_CASES.md · UX_DESIGN.md · SKILLS.md · SPEC.md
 ```
@@ -393,7 +455,7 @@ Every runtime prompt follows the same nine-section contract: **Role · Objective
 - **Code findings are facts.** The critic receives `<code_findings>` and is told not to dispute or duplicate them.
 - **Convergence rule.** From round 2 the critic verifies earlier fixes and raises new issues only if they're critical or were caused by the revision.
 - **No duplication.** Revisions receive `<kept_items>` and `<locked_totals>`.
-- **Evidence-driven iteration.** v1.0 → v2.2, with every change traced to a real failure:
+- **Evidence-driven iteration.** v1.0 → v3.1, with every change traced to a real failure or feature:
 
 | Version | Change | Triggered by (real run) |
 |---|---|---|
@@ -402,6 +464,9 @@ Every runtime prompt follows the same nine-section contract: **Role · Objective
 | 2.0 | Event Intelligence Profiles injected into all three agents | Occasio's context-aware pivot |
 | 2.1 | Hampers & giveaways workstream | New feature |
 | 2.2 | `<kept_items>` list passed to revisions | A wedding revision duplicated accommodation |
+| 3.0 | `<catalog>` of real listings; cited amounts recomputed by code; the critic judges sourced choices | Occasio 2.0 |
+| scout 1.0 | Reads live search results into vendors with prices; code verifies name, price and city on the page | Live vendor lookup |
+| 3.1 | "Food is paid once" rule for Workhorse | A real Jaipur wedding plan paid for catering twice |
 
 📄 The full prompts, word for word (generated from the source): **[PROMPTS.md](PROMPTS.md)**
 
@@ -463,6 +528,36 @@ These are the prompts the team used to build Occasio with Claude Code. They're c
 > Make the UI genuinely impressive and fast, with motion that means something. Use our logo and animation, a custom cursor, a painted footer, a "Built by" page and funny error screens. Keep it smooth.
 </details>
 
+<details>
+<summary><b>8 · Occasio 2.0: real prices</b></summary>
+
+> Every cost is an AI estimate today. I want real, locatable prices: branded hamper items that fit the budget, real vendors in the chosen city with their published prices, real supplies and rentals, each with a source link.
+</details>
+
+<details>
+<summary><b>9 · A landing page with its own identity</b></summary>
+
+> Use the SlicedWaves live background, a font nobody else uses, load animations on the text, and a proper header and footer. Don't touch the backend: it's stable.
+</details>
+
+<details>
+<summary><b>10 · The dashboard</b></summary>
+
+> Improve the dashboard UI. (With three inspiration images: a painted scenic background, a glass frame with a sidebar, KPI tiles with waves, donut charts.)
+</details>
+
+<details>
+<summary><b>11 · A real bug from a real wedding</b></summary>
+
+> My Jaipur wedding plan (100 guests, ₹10 L) ended Unresolved because the banquet package and a separate catering line both charged for food. Fix it.
+</details>
+
+<details>
+<summary><b>12 · Browser-only features</b></summary>
+
+> Ship share links and WhatsApp reminders first, without adding a backend.
+</details>
+
 ## 17. AI skills & tools used
 
 | Skill / tool | How it was used |
@@ -482,12 +577,22 @@ Details and honest notes: [SKILLS.md](SKILLS.md).
 
 ## 18. Testing & quality assurance
 
-- **74 automated tests** (Vitest), all passing: validators (21) · profiles & hampers (16) · orchestrator with a scripted mock LLM (12) · API route rejections (6) · **streamed API route end to end with a mocked model** (2) · rate limiting & client IP (3) · planner form & error messages (5) · **component tests** for the wizard and dashboard, including keyboard tab navigation (6) · export & saved plans (3).
-- **Coverage** (`npm run test:coverage`): **90.6% of lines** in the backend logic (`lib/`, API route); the agent loop 91.6%, the API route 100%.
+- **147 automated tests** in 17 files (Vitest), all passing:
+
+  | Area | Tests | What they prove |
+  |---|---:|---|
+  | Validators (`validators`, `profiles`, `catalogRules`, `catering`) | 52 | every rule code fires on a crafted bad plan and stays quiet on a good one, including function budgets, advances, hampers, dowry, listed prices and catering paid twice |
+  | Orchestrator with a scripted mock LLM | 14 | the loop revises only flagged tasks plus dependents, stops after 2 rounds and reports *Unresolved*, repairs malformed JSON once, never shows a fake plan, contains prompt injection |
+  | Live lookup (`live`) | 20 | a vendor is kept only when its name, price and city are on the page; headings and model-invented links are dropped; Groq backup only on retryable failures |
+  | Catalog & hamper builder | 9 | every catalog entry is valid with an https source; the hamper builder never exceeds its budget |
+  | Organiser tools (`planEdits`, `share`, `reminders`, `ics`) | 25 | what-if, swaps and quotes re-priced and re-checked; every recorded real plan round-trips through a share link; damaged, tampered and oversized links rejected; reminder text and calendar files |
+  | API route, stream, rate limit | 11 | 400/413/429/500 paths; a full NDJSON stream with a mocked model |
+  | UI components, form, storage | 16 | wizard validation with `aria-invalid`, keyboard tab navigation, examples valid end to end, saved plans and export |
+- **Coverage** (`npm run test:coverage`): **92.1% of lines** in the backend logic (`lib/`, API route; prompts excluded); the agent loop 92.5%, the API route 100%, WhatsApp reminders 100%. Including React components the figure is 55.9%: the UI is tested in the browser and by the a11y audit rather than line by line.
 - **ESLint** (Next.js + TypeScript rules) passes with zero warnings; strict TypeScript throughout.
 - The orchestrator tests cover: a normal plan validated in 3 calls · budget overflow → revision of the flagged task plus its dependents → validated · schedule conflict · **persistent problems → stops after 2 rounds and reports *Unresolved*** · AI issue fixed and marked resolved · malformed JSON → one repair → success · malformed twice → retryable error with **no fake plan** · API failure · cyclic task graph re-planned · prompt-injection containment · `<kept_items>` passed to revisions.
-- **Real end-to-end runs** against Gemini (fest, birthday, workshop, ₹5,000 for 200 guests, 3-day wedding with and without hampers), stored as raw streams in `docs/runs/`.
-- **Browser testing** on desktop, ~1000 px and 375 px mobile: fixed horizontal overflow, an SSR hydration mismatch, and a stale-chunk dev issue.
+- **Real end-to-end runs** against Gemini (fest, birthday, workshop, ₹5,000 for 200 guests, 3-day wedding with and without hampers, a Lucknow reception with live lookup, Jaipur weddings), stored as raw streams in `docs/runs/`.
+- **Browser testing** on desktop, ~1000 px and 375 px mobile: fixed horizontal overflow, an SSR hydration mismatch, a broken sticky sidebar and a stale-chunk dev issue; share links, saving a shared plan and cut-off links checked by hand.
 
 ```bash
 npm test               # 147 tests
@@ -500,19 +605,21 @@ Full expected-vs-actual results: [TEST_CASES.md](TEST_CASES.md).
 
 ## 19. Security & privacy
 
-- **Secrets:** the Gemini key is server-only (verified absent from the client bundle); `.env*` is gitignored; `.env.example` is provided.
+- **Secrets:** the Gemini, Tavily and Groq keys are server-only (verified absent from the client bundle); `.env*` is gitignored; `.env.example` is provided.
 - **Input:** Zod bounds on every field, cross-field rules, an 8 KB body cap.
 - **Abuse and cost controls:** per-IP rate limit (using the proxy-appended client IP, so a forged `X-Forwarded-For` can't dodge it), a concurrency cap, at most 7 model calls per plan, a 200 s time budget, Cloud Run capped at 2 instances.
 - **Untrusted AI output:** every response is Zod-validated and rendered as React text only (no `dangerouslySetInnerHTML`); user text is fenced as data in prompts.
 - **Headers and runtime:** a per-request **nonce-based Content-Security-Policy** (no inline scripts allowed), HSTS, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, no `X-Powered-By`; the container runs as a non-root user.
-- **Privacy:** no accounts, no database. Plans live in your browser's localStorage.
+- **Share links are untrusted input:** the plan travels in the URL fragment (never sent to the server or logged). On opening, inflation stops at 400 KB (no compression bombs) and the whole plan is Zod-validated before anything renders; vendor and product links must be https, so a crafted link can't smuggle in a `javascript:` URL.
+- **Live listings are verified, not trusted:** a scouted vendor is kept only when code finds its name, price and city on the cited page, and the link comes from the search result, never from a model.
+- **Privacy:** no accounts, no database. Plans, edits and ticks live in your browser's localStorage. WhatsApp reminders are plain `wa.me` links: no phone numbers are collected and nothing is sent by Occasio.
 - **Dependencies:** `npm audit` reports **0 vulnerabilities** (Next's internal PostCSS is pinned to the patched release via `overrides`).
 
 ### Accessibility
 
 - The planner uses native form inputs, labels and buttons, and results are in labelled tabs (Budget, Schedule, Checklist, Risks, Audit).
-- Body text uses Atkinson Hyperlegible, a font designed for low-vision readers.
-- Fireworks, the intro splash and the custom cursor are decorative only — the plan, budget and checklist work without them.
+- Body text is set in Schibsted Grotesk at comfortable sizes; letter-by-letter headings keep the full text available to screen readers (`sr-only`), and a `<noscript>` style shows them without JavaScript.
+- The WebGL ribbons, festive scene, fireworks, intro splash and custom cursor are decorative only (`aria-hidden`); the plan, budget and checklist work without them, and the ribbons pause off-screen and in hidden tabs.
 - **Automated audit** (`node scripts/a11y-audit.mjs <url>`): axe-core WCAG 2.1 A/AA on every page with **0 violations**, plus a keyboard-only walkthrough confirming every focus stop is visibly focused.
 - A **"Motion: off" switch** (footer and app sidebar) stops fireworks, the intro and animations, in addition to honouring the OS reduced-motion setting. The custom cursor is a companion ring; the system cursor always stays visible, and the ring turns off for high-contrast and forced-colour users.
 - All text and colour pairs meet WCAG AA contrast (lowest 4.89:1).
@@ -528,7 +635,16 @@ cp .env.example .env.local     # add GEMINI_API_KEY from https://aistudio.google
 npm run dev                    # http://localhost:3000
 ```
 
-Optional: `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL` (defaults `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite`).
+| Variable | Required | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | yes | the three agents |
+| `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL` | no | defaults `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite` |
+| `GROQ_API_KEY` (+ `GROQ_MODEL`, `GROQ_SCOUT_MODEL`) | no | backup model on retryable Gemini failures; the scout that reads live listings |
+| `TAVILY_API_KEY` | no | web search for the optional live vendor lookup (needs Groq too) |
+
+Without the optional keys, Occasio uses the curated catalog and Gemini only.
+
+Useful scripts: `node scripts/verify-catalog.mjs` (every catalog link still resolves) · `node scripts/a11y-audit.mjs <url>` (axe-core WCAG audit) · `node scripts/screenshots-site.mjs <url>` (README screenshots from a recorded run, no model calls).
 
 ## 21. Deployment
 
@@ -536,7 +652,8 @@ Live on **Google Cloud Run** (Mumbai, `asia-south1`) from a multi-stage Dockerfi
 
 ```bash
 gcloud run deploy occasio --source . --region asia-south1 --allow-unauthenticated \
-  --timeout 300 --max-instances 2 --set-env-vars GEMINI_API_KEY=...
+  --port 8080 --timeout 300 --memory 512Mi --cpu 1 --max-instances 2 --concurrency 20 \
+  --set-env-vars GEMINI_API_KEY=...,TAVILY_API_KEY=...,GROQ_API_KEY=...
 ```
 
 🔗 **https://occasio-709825331477.asia-south1.run.app**
@@ -553,7 +670,7 @@ gcloud run deploy occasio --source . --region asia-south1 --allow-unauthenticate
 **Limitations**
 - AI judgements vary between runs, so the same input can end with a different verdict. Code checks are deterministic.
 - The rate limiter is in memory per instance (a cost guard, not a security boundary).
-- Plans are stored only in this browser.
+- Plans are stored only in this browser. A share link is a snapshot: later changes need a new link, and a few apps cut very long links (plans make links of roughly 10–16k characters).
 - Profiles other than Indian wedding are intentionally lightweight.
 - Groq's free tier allows 8,000 tokens per minute per model: the backup comfortably covers Mastermind and Devil's Advocate steps (waiting up to 35 s once if asked), but a full Workhorse plan is usually too large, so it is declined up front and Gemini's error is reported.
 - Live lookup is deliberately strict, so it often keeps only 2–4 vendors per city; a price next to a name is strong evidence, not proof that it is current. The price *type* (per plate vs. package) is the scout's reading.
@@ -562,10 +679,19 @@ gcloud run deploy occasio --source . --region asia-south1 --allow-unauthenticate
 
 ## 23. Future roadmap
 
-- Share a plan with family members, with per-person checklists
+**Shipped from the earlier roadmap:** share a plan with family (share links) · WhatsApp reminders for checklist deadlines.
+
+**Next, browser-only:**
+- **Day-of Live Mode**: the schedule as a live run-sheet on the event day (what's on now, what's next, who's responsible)
+- **Actual spend**: record what was really paid against each line, with balances due
+- **What-if scenarios**: save and compare several versions of a plan side by side
+- **Vendor pipeline**: track each vendor from contacted to quoted to booked to paid
+- Planners for the menu, the photo shot list and music
+
+**Needs a server or new data:**
+- RSVPs from guests, and per-person checklists for family members
 - Regenerate a single section without re-planning everything
 - More regional wedding profiles, written with community input
-- WhatsApp reminders for checklist deadlines
 - Hindi UI
 
 ## 24. Developer
@@ -594,8 +720,10 @@ Built for **PromptWars × Syntax Squad** (Hack2skill), 9 December 2026.
 
 - **Claude** (Anthropic), developer · **ChatGPT** (OpenAI), planner · **Muse**, tester · **Clueso**, logo and logo animation
 - **Skills:** anthropics/skills (frontend-design) · obra/superpowers (test-driven-development, systematic-debugging) · vercel-labs/agent-skills (react-best-practices)
-- **Open source:** Next.js · React · Tailwind CSS · Motion · Zod · Recharts · `@google/genai` · Vitest · sharp
-- **Fonts:** Bricolage Grotesque & Atkinson Hyperlegible (Google Fonts, SIL OFL)
+- **Open source:** Next.js · React · Tailwind CSS · Motion · Zod · Recharts · `@google/genai` · Vitest · axe-core · sharp
+- **Data and APIs:** published listings on vendor sites, WedMeGood and stores (each linked in the catalog) · Tavily · Groq
+- **Fonts:** Kalnia & Schibsted Grotesk (Google Fonts, SIL OFL)
+- **Hero background:** adapted from [React Bits](https://reactbits.dev) *SlicedWaves*
 - **Infrastructure:** Google Gemini API · Google Cloud Run · GitHub
 - **README assets:** badges by [shields.io](https://shields.io) · diagrams in [Mermaid](https://mermaid.js.org) · screenshots and demo GIF captured from the live app with headless Chromium
 - Team photos and footer artwork supplied by the team
